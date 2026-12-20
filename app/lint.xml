@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Pinned template/container versions managed outside app code -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <!-- Legacy raster fallback PNGs are unused on minSdk 26+ (mipmap-anydpi adaptive XML is always used) -->
+    <issue id="IconLauncherShape" severity="ignore" />
+</lint>

@@ -1,0 +1,157 @@
+<resources>
+    <string name="app_name">Dak Bondhu</string>
+    <string name="header_brand_title">Dak Bondhu</string>
+    <string name="postcard_corner_label">POST CARD</string>
+    <string name="postmark_dhaka_top">DHAKA GPO</string>
+    <string name="postmark_dak_center">POST</string>
+    <string name="splash_subtitle">Your vintage Bangladesh Post companion</string>
+
+    <string name="international_tab_label">International</string>
+    <string name="domestic_tab_label">Domestic</string>
+    <string name="domestic_tab_subtitle">Track mail inside Bangladesh via official DMS portal</string>
+    <string name="domestic_live_portal_badge">Live DMS Portal</string>
+    <string name="open_live_portal">Open live portal</string>
+    <string name="mark_delivered">Mark Delivered</string>
+    <string name="mark_in_progress">Mark In Transit</string>
+    <string name="domestic_portal_primary">bpodms.gov.bd</string>
+    <string name="domestic_portal_report">report.dms</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="retry">Retry</string>
+    <string name="domestic_portal_error_title">Could not load portal</string>
+    <string name="domestic_portal_error_desc">Please check your internet connection or open the official Bangladesh Post portal in your browser.</string>
+
+    <string name="add_parcel">New Mail</string>
+    <string name="add_first_parcel">Add your first item</string>
+    <string name="empty_parcels_title">No international mail yet</string>
+    <string name="empty_parcels_subtitle">Add a 13-character tracking ID and Dakbhai will watch for every postal stamp and alert you automatically.</string>
+    <string name="empty_domestic_title">No domestic mail yet</string>
+    <string name="empty_domestic_subtitle">Save your domestic Bangladesh Post tracking IDs here for one-tap lookup in the official DMS portal.</string>
+
+    <string name="status_checking_post_office">Dakbhai is checking the post office…</string>
+    <string name="status_new_updates_found">Fresh postal updates arrived!</string>
+    <string name="status_all_delivered">All mail delivered!</string>
+    <string name="status_keeping_watch">Keeping watch on your incoming mail</string>
+    <string name="greeting_ready_to_watch">Ready to watch your mail!</string>
+
+    <string name="last_updated_format">Last updated: %1$s</string>
+    <string name="recorded_at_format">Recorded at %1$s</string>
+
+    <string name="error_could_not_reach_retry">Couldn\'t reach the post office, will retry</string>
+    <string name="fetching_initial_status">Contacting post office…</string>
+
+    <string name="stage_delivered">Delivered</string>
+
+    <string name="add_parcel_sheet_title">Post a new tracking item</string>
+    <string name="tracking_id_label">Tracking ID (13 characters)</string>
+    <string name="tracking_id_helper">2 letters + 9 digits + 2 letters (e.g. RR123456789MV)</string>
+    <string name="domestic_id_helper">Bangladesh Post domestic ID (e.g. DP743148498BD)</string>
+    <string name="nickname_label">Label / Nickname (optional)</string>
+    <string name="nickname_placeholder">e.g. Birthday gift for Rafi</string>
+    <string name="paste">Paste</string>
+    <string name="start_watching">Start Watching</string>
+    <string name="save_and_track_domestic">Save &amp; Open Live Portal</string>
+    <string name="international_add_sheet_note">Dakbhai automatically checks incoming international mail from ipsbd.bdpost.gov.bd in the background and notifies you on every new scan.</string>
+    <string name="domestic_add_sheet_note">Domestic tracking IDs are saved neatly on your postcard desk and open live inside the official Bangladesh Post DMS portal (bpodms.gov.bd).</string>
+
+    <string name="err_id_empty">Please enter a 13-character tracking ID.</string>
+    <string name="err_id_length">Must be 13 characters (currently %1$d), e.g. RR123456789MV.</string>
+    <string name="err_id_prefix">First 2 characters must be letters (like RR, EE, CC, LL, UU, DP).</string>
+    <string name="err_id_digits">Middle 9 characters must be digits (0–9).</string>
+    <string name="err_id_suffix">Last 2 characters must be country letters (like MV, GB, BD).</string>
+    <string name="err_id_format">Invalid S10 tracking format. Example: RR123456789MV</string>
+    <string name="parcel_already_exists">This item is already saved</string>
+
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="undo">Undo</string>
+    <string name="parcel_removed_msg">Removed %1$s</string>
+    <string name="refresh_now">Refresh now</string>
+    <string name="parcel_not_found">Item not found.</string>
+    <string name="copied_tracking_id">Tracking ID copied!</string>
+    <string name="copied_raw_html">Raw response copied!</string>
+
+    <string name="delete_parcel_title">Remove tracking item?</string>
+    <string name="delete_parcel_message">Remove %1$s and its saved local history?</string>
+
+    <string name="delivered_celebration_title">Delivered!</string>
+    <string name="tracking_history_title">Postal Ledger</string>
+
+    <string name="settings">Settings</string>
+    <string name="settings_refresh_interval">Background refresh interval</string>
+    <string name="settings_refresh_interval_desc">How often Dakbhai checks international mail</string>
+    <string name="hours_short">%1$dh</string>
+    <string name="settings_notifications">Postal update alerts</string>
+    <string name="settings_notifications_desc">Notify when a parcel gets a new postal scan</string>
+    <string name="settings_language">App language</string>
+    <string name="lang_system">System</string>
+    <string name="settings_battery_opt">Background reliability</string>
+    <string name="battery_unrestricted_ok">Battery optimization is disabled for reliable alerts</string>
+    <string name="battery_restricted_tap">Tap to exempt Dak Bondhu from battery limits</string>
+    <string name="settings_raw_response">Raw response viewer</string>
+    <string name="raw_response_empty">No responses recorded yet. Add or refresh an international item first.</string>
+    <string name="settings_clear_history">Clear all items &amp; history</string>
+    <string name="settings_clear_history_desc">Delete every tracked item and stop background watch</string>
+    <string name="clear_history_confirm_title">Clear all history?</string>
+    <string name="clear_history_confirm_body">This removes all international and domestic items, timelines, and stops background watching.</string>
+    <string name="settings_about">About Dak Bondhu</string>
+    <string name="settings_about_desc">Unified Bangladesh Post international &amp; domestic tracker</string>
+
+    <string name="about_tagline">Your vintage postman companion for international and domestic Bangladesh Post mail.</string>
+    <string name="about_how_it_works_title">How it works</string>
+    <string name="about_how_it_works_body">Dak Bondhu checks incoming international items via ipsbd.bdpost.gov.bd in the background with alerts, and opens your saved domestic Bangladesh Post IDs directly inside the official DMS portal (bpodms.gov.bd).</string>
+    <string name="about_privacy_note">All tracking IDs, nicknames, and timelines stay strictly on your device.</string>
+
+    <string name="battery_dialog_title">Keep Dakbhai awake on duty?</string>
+    <string name="battery_dialog_body">Android battery optimization can pause background checks. Allowing unrestricted background use helps Dakbhai alert you promptly when your mail moves.</string>
+    <string name="battery_dialog_allow">Allow</string>
+    <string name="maybe_later">Maybe later</string>
+
+    <string name="notif_channel_watch_name">Parcel Watch Service</string>
+    <string name="notif_channel_watch_desc">Quiet notification while Dakbhai monitors active international mail</string>
+    <string name="notif_channel_updates_name">Postal Movement Alerts</string>
+    <string name="notif_channel_updates_desc">Alerts when Bangladesh Post records a new scan for your item</string>
+    <string name="notif_watching_title">Dak Bondhu is watching</string>
+    <plurals name="notif_watching_count">
+        <item quantity="one">Watching %1$d parcel</item>
+        <item quantity="other">Watching %1$d parcels</item>
+    </plurals>
+    <string name="notif_watching_many_bangla">Watching %1$s parcels</string>
+
+    <!-- Friendly Tracking Stages -->
+    <string name="tstage_in_left_origin">Left origin country</string>
+    <string name="tstage_incoming">Incoming</string>
+    <string name="tstage_in_arrived_bd">Arrived in Bangladesh</string>
+    <string name="tstage_in_at_customs">At customs</string>
+    <string name="tstage_in_cleared_customs">Cleared customs</string>
+    <string name="tstage_in_transit_bd">In transit inside Bangladesh</string>
+    <string name="tstage_in_arrived_delivery_office">Arrived at local post office</string>
+    <string name="tstage_out_for_delivery">Out for delivery</string>
+    <string name="tstage_delivered">Delivered</string>
+    <string name="tstage_problem_held_customs">Held at customs</string>
+    <string name="tstage_problem_undeliverable">Could not be delivered</string>
+    <string name="tstage_problem_returned">Returned to sender</string>
+    <string name="tstage_problem_refused">Delivery refused</string>
+    <string name="tstage_problem_not_found">Record not found yet</string>
+    <string name="tstage_unknown_update">Status update</string>
+
+    <!-- 5-Milestone Horizontal Stepper Labels -->
+    <string name="step_posted_abroad">Posted abroad</string>
+    <string name="step_incoming">Incoming</string>
+    <string name="step_in_customs_cleared">Customs cleared</string>
+    <string name="step_out_for_delivery">Out for delivery</string>
+    <string name="step_delivered">Delivered</string>
+
+    <string name="no_tracking_info_yet">No tracking info yet</string>
+    <string name="no_tracking_info_yet_desc">Bangladesh Post hasn\'t posted any scans for this item yet. Dakbhai will check automatically and alert you as soon as it moves.</string>
+
+    <!-- Dakbhai Mascot -->
+    <string name="dakbhai_content_desc">Dakbhai postman mascot</string>
+    <string name="dakbhai_coo_1">Coo! Ready for duty!</string>
+    <string name="dakbhai_coo_2">Keeping watch on your mail!</string>
+    <string name="dakbhai_coo_3">Fly safe, little postcard!</string>
+    <string name="dakbhai_coo_4">Brr! Checking post updates!</string>
+</resources>

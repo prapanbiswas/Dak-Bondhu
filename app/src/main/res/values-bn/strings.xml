@@ -1,0 +1,157 @@
+<resources>
+    <string name="app_name">ডাক বন্ধু</string>
+    <string name="header_brand_title">ডাক বন্ধু</string>
+    <string name="postcard_corner_label">ডাক কার্ড</string>
+    <string name="postmark_dhaka_top">ঢাকা জিপিও</string>
+    <string name="postmark_dak_center">ডাক</string>
+    <string name="splash_subtitle">বাংলাদেশ ডাক বিভাগের বিশ্বস্ত সঙ্গী</string>
+
+    <string name="international_tab_label">আন্তর্জাতিক</string>
+    <string name="domestic_tab_label">দেশীয়</string>
+    <string name="domestic_tab_subtitle">সরকারি ডিএমএস পোর্টালে দেশীয় ডাক দেখুন</string>
+    <string name="domestic_live_portal_badge">লাইভ পোর্টাল</string>
+    <string name="open_live_portal">লাইভ পোর্টাল দেখুন</string>
+    <string name="mark_delivered">ডেলিভার্ড হিসেবে চিহ্নিত করুন</string>
+    <string name="mark_in_progress">চলমান হিসেবে দেখান</string>
+    <string name="domestic_portal_primary">bpodms.gov.bd</string>
+    <string name="domestic_portal_report">রিপোর্ট পোর্টাল</string>
+    <string name="open_in_browser">ব্রাউজারে খুলুন</string>
+    <string name="retry">আবার চেষ্টা</string>
+    <string name="domestic_portal_error_title">পোর্টাল লোড করা যায়নি</string>
+    <string name="domestic_portal_error_desc">ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা বাংলাদেশ ডাক বিভাগের পোর্টালটি ব্রাউজারে খুলুন।</string>
+
+    <string name="add_parcel">নতুন ডাক</string>
+    <string name="add_first_parcel">প্রথম ডাক যোগ করুন</string>
+    <string name="empty_parcels_title">এখনো কোনো আন্তর্জাতিক ডাক নেই</string>
+    <string name="empty_parcels_subtitle">১৩ অক্ষরের ট্র্যাকিং আইডি যোগ করুন — ডাকভাই প্রতিটি পোস্টমার্ক নজরে রেখে আপনাকে জানাবে।</string>
+    <string name="empty_domestic_title">এখনো কোনো দেশীয় ডাক নেই</string>
+    <string name="empty_domestic_subtitle">আপনার দেশীয় ট্র্যাকিং আইডিগুলো এখানে সংরক্ষণ করুন এবং এক ট্যাপে সরকারি ডিএমএস পোর্টালে দেখুন।</string>
+
+    <string name="status_checking_post_office">ডাকভাই পোস্ট অফিসে খোঁজ নিচ্ছে…</string>
+    <string name="status_new_updates_found">ডাকের নতুন আপডেট এসেছে!</string>
+    <string name="status_all_delivered">সব ডাক বিতরিত হয়েছে!</string>
+    <string name="status_keeping_watch">আপনার আগত ডাকে নজর রাখা হচ্ছে</string>
+    <string name="greeting_ready_to_watch">আপনার ডাক নজরে রাখতে প্রস্তুত!</string>
+
+    <string name="last_updated_format">সর্বশেষ আপডেট: %1$s</string>
+    <string name="recorded_at_format">%1$s-এ নথিভুক্ত</string>
+
+    <string name="error_could_not_reach_retry">পোস্ট অফিসে পৌঁছানো যায়নি, পরে আবার চেষ্টা করা হবে</string>
+    <string name="fetching_initial_status">পোস্ট অফিসের সাথে যোগাযোগ হচ্ছে…</string>
+
+    <string name="stage_delivered">বিতরিত</string>
+
+    <string name="add_parcel_sheet_title">নতুন ডাক যোগ করুন</string>
+    <string name="tracking_id_label">ট্র্যাকিং আইডি (১৩ অক্ষর)</string>
+    <string name="tracking_id_helper">২টি বর্ণ + ৯টি সংখ্যা + ২টি বর্ণ (যেমন RR123456789MV)</string>
+    <string name="domestic_id_helper">বাংলাদেশ ডাক দেশীয় আইডি (যেমন DP743148498BD)</string>
+    <string name="nickname_label">ডাকনাম (ঐচ্ছিক)</string>
+    <string name="nickname_placeholder">যেমন: রাফির জন্মদিনের উপহার</string>
+    <string name="paste">পেস্ট</string>
+    <string name="start_watching">নজরদারি শুরু করুন</string>
+    <string name="save_and_track_domestic">সংরক্ষণ ও লাইভ পোর্টাল খুলুন</string>
+    <string name="international_add_sheet_note">ডাকভাই স্বয়ংক্রিয়ভাবে ipsbd.bdpost.gov.bd থেকে আপনার আগত আন্তর্জাতিক ডাকের খোঁজ রাখবে এবং নতুন স্ক্যান এলেই জানাবে।</string>
+    <string name="domestic_add_sheet_note">দেশীয় ট্র্যাকিং আইডি আপনার পোস্টকার্ড ডেস্কে সংরক্ষিত থাকবে এবং এক ট্যাপে সরকারি ডিএমএস পোর্টালে (bpodms.gov.bd) খুলে যাবে।</string>
+
+    <string name="err_id_empty">অনুগ্রহ করে ১৩ অক্ষরের ট্র্যাকিং আইডি লিখুন।</string>
+    <string name="err_id_length">অবশ্যই ১৩ অক্ষরের হতে হবে (বর্তমান %1$d), যেমন RR123456789MV।</string>
+    <string name="err_id_prefix">প্রথম ২টি অক্ষর ইংরেজি বর্ণ হতে হবে (যেমন RR, EE, CC, LL, UU, DP)।</string>
+    <string name="err_id_digits">মাঝের ৯টি অক্ষর অবশ্যই সংখ্যা (০–৯) হতে হবে।</string>
+    <string name="err_id_suffix">শেষ ২টি অক্ষর দেশের কোড বর্ণ হতে হবে (যেমন MV, GB, BD)।</string>
+    <string name="err_id_format">ভুল ট্র্যাকিং ফরম্যাট। উদাহরণ: RR123456789MV</string>
+    <string name="parcel_already_exists">এই ডাকটি ইতিমধ্যেই তালিকায় আছে</string>
+
+    <string name="back">পেছনে</string>
+    <string name="delete">মুছুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="clear">সব মুছুন</string>
+    <string name="copy">কপি</string>
+    <string name="share">শেয়ার</string>
+    <string name="undo">পূর্বাবস্থায় ফেরান</string>
+    <string name="parcel_removed_msg">%1$s সরানো হয়েছে</string>
+    <string name="refresh_now">এখনই রিফ্রেশ</string>
+    <string name="parcel_not_found">ডাকটি পাওয়া যায়নি।</string>
+    <string name="copied_tracking_id">আইডি কপি হয়েছে!</string>
+    <string name="copied_raw_html">রেসপন্স কপি হয়েছে!</string>
+
+    <string name="delete_parcel_title">ডাকটি সরিয়ে ফেলবেন?</string>
+    <string name="delete_parcel_message">%1$s এবং এর সংরক্ষিত ইতিহাস মুছে ফেলতে চান?</string>
+
+    <string name="delivered_celebration_title">বিতরিত!</string>
+    <string name="tracking_history_title">ডাক খতিয়ান</string>
+
+    <string name="settings">সেটিংস</string>
+    <string name="settings_refresh_interval">ব্যাকগ্রাউন্ড রিফ্রেশ বিরতি</string>
+    <string name="settings_refresh_interval_desc">কতক্ষণ পরপর আন্তর্জাতিক ডাক পরীক্ষা করা হবে</string>
+    <string name="hours_short">%1$d ঘণ্টা</string>
+    <string name="settings_notifications">ডাক আপডেট নোটিফিকেশন</string>
+    <string name="settings_notifications_desc">নতুন পোস্টাল স্ক্যান এলে আপনাকে জানাবে</string>
+    <string name="settings_language">অ্যাপের ভাষা</string>
+    <string name="lang_system">সিস্টেম</string>
+    <string name="settings_battery_opt">ব্যাকগ্রাউন্ড নির্ভরযোগ্যতা</string>
+    <string name="battery_unrestricted_ok">নির্ভরযোগ্য আপডেটের জন্য ব্যাটারি সীমাবদ্ধতা বন্ধ আছে</string>
+    <string name="battery_restricted_tap">ডাক বন্ধুর জন্য ব্যাটারি অপ্টিমাইজেশন বন্ধ করতে ট্যাপ করুন</string>
+    <string name="settings_raw_response">সার্ভার ডায়াগনস্টিক (র রেসপন্স)</string>
+    <string name="raw_response_empty">এখনো কোনো রেসপন্স সংরক্ষিত নেই। আগে একটি আন্তর্জাতিক ডাক যোগ করুন।</string>
+    <string name="settings_clear_history">সব ডাক ও ইতিহাস মুছুন</string>
+    <string name="settings_clear_history_desc">সংরক্ষিত সব ডাক মুছে ফেলুন এবং নজরদারি বন্ধ করুন</string>
+    <string name="clear_history_confirm_title">সব ইতিহাস মুছে ফেলবেন?</string>
+    <string name="clear_history_confirm_body">এতে আন্তর্জাতিক ও দেশীয় সব ডাক ও সময়রেখা মুছে যাবে এবং ব্যাকগ্রাউন্ড নজরদারি বন্ধ হবে।</string>
+    <string name="settings_about">ডাক বন্ধু সম্পর্কে</string>
+    <string name="settings_about_desc">বাংলাদেশ ডাক বিভাগের আন্তর্জাতিক ও দেশীয় ট্র্যাকার</string>
+
+    <string name="about_tagline">বাংলাদেশ ডাক বিভাগের আন্তর্জাতিক ও দেশীয় ডাকের জন্য আপনার বিশ্বস্ত ডাকবন্ধু।</string>
+    <string name="about_how_it_works_title">যেভাবে কাজ করে</string>
+    <string name="about_how_it_works_body">ডাক বন্ধু ipsbd.bdpost.gov.bd থেকে আগত আন্তর্জাতিক ডাক স্বয়ংক্রিয়ভাবে পর্যবেক্ষণ করে এবং আপনার সংরক্ষিত দেশীয় ডাকের আইডি সরাসরি সরকারি ডিএমএস পোর্টালে (bpodms.gov.bd) দেখায়।</string>
+    <string name="about_privacy_note">আপনার সব ট্র্যাকিং আইডি, ডাকনাম ও খতিয়ান শুধুমাত্র আপনার ফোনেই সংরক্ষিত থাকে।</string>
+
+    <string name="battery_dialog_title">ডাকভাইকে নির্বিঘ্নে কাজ করতে দেবেন?</string>
+    <string name="battery_dialog_body">অ্যান্ড্রয়েড ব্যাটারি অপ্টিমাইজেশন ব্যাকগ্রাউন্ড চেক থামিয়ে দিতে পারে। সীমাহীন অনুমতি দিলে ডাকভাই সময়মতো নতুন আপডেট জানাতে পারবে।</string>
+    <string name="battery_dialog_allow">অনুমতি দিন</string>
+    <string name="maybe_later">পরে</string>
+
+    <string name="notif_channel_watch_name">ডাক নজরদারি সেবা</string>
+    <string name="notif_channel_watch_desc">ডাকভাই যখন সক্রিয় আন্তর্জাতিক ডাক পর্যবেক্ষণ করে</string>
+    <string name="notif_channel_updates_name">ডাক আপডেট সতর্কতা</string>
+    <string name="notif_channel_updates_desc">নতুন কোনো পোস্টাল স্ক্যান যুক্ত হলেই নোটিফিকেশন</string>
+    <string name="notif_watching_title">ডাকভাই নজর রাখছে</string>
+    <plurals name="notif_watching_count">
+        <item quantity="one">%1$dটি ডাক পর্যবেক্ষণ করা হচ্ছে</item>
+        <item quantity="other">%1$dটি ডাক পর্যবেক্ষণ করা হচ্ছে</item>
+    </plurals>
+    <string name="notif_watching_many_bangla">%1$sটি ডাক পর্যবেক্ষণ করা হচ্ছে</string>
+
+    <!-- বন্ধুসুলভ ট্র্যাকিং ধাপ -->
+    <string name="tstage_in_left_origin">প্রেরক দেশ ছেড়েছে</string>
+    <string name="tstage_incoming">আগত (ইনকামিং)</string>
+    <string name="tstage_in_arrived_bd">বাংলাদেশে পৌঁছেছে</string>
+    <string name="tstage_in_at_customs">কাস্টমসে পরীক্ষাধীন</string>
+    <string name="tstage_in_cleared_customs">কাস্টমস ছাড়পত্র সম্পন্ন</string>
+    <string name="tstage_in_transit_bd">দেশের ভেতরে পথে আছে</string>
+    <string name="tstage_in_arrived_delivery_office">স্থানীয় পোস্ট অফিসে পৌঁছেছে</string>
+    <string name="tstage_out_for_delivery">ডেলিভারির পথে</string>
+    <string name="tstage_delivered">বিতরিত</string>
+    <string name="tstage_problem_held_customs">কাস্টমসে আটকে আছে</string>
+    <string name="tstage_problem_undeliverable">ডেলিভারি করা যায়নি</string>
+    <string name="tstage_problem_returned">প্রেরকের কাছে ফেরত</string>
+    <string name="tstage_problem_refused">ডেলিভারি প্রত্যাখ্যাত</string>
+    <string name="tstage_problem_not_found">তথ্য পাওয়া যায়নি</string>
+    <string name="tstage_unknown_update">স্ট্যাটাস আপডেট</string>
+
+    <!-- ৫ ধাপের স্টেপার লেবেল -->
+    <string name="step_posted_abroad">বিদেশ থেকে প্রেরিত</string>
+    <string name="step_incoming">আগত</string>
+    <string name="step_in_customs_cleared">কাস্টমস ছাড়</string>
+    <string name="step_out_for_delivery">ডেলিভারি পথে</string>
+    <string name="step_delivered">বিতরিত</string>
+
+    <string name="no_tracking_info_yet">এখনো কোনো ট্র্যাকিং তথ্য নেই</string>
+    <string name="no_tracking_info_yet_desc">বাংলাদেশ ডাক এখনো এই ডাকের কোনো স্ক্যান প্রকাশ করেনি। নড়াচড়া হলেই ডাকভাই আপনাকে জানাবে।</string>
+
+    <!-- ডাকভাই মাসকট -->
+    <string name="dakbhai_content_desc">ডাকভাই ডাকপিয়ন মাসকট</string>
+    <string name="dakbhai_coo_1">কূ! কাজের জন্য প্রস্তুত!</string>
+    <string name="dakbhai_coo_2">আপনার ডাকে নজর রাখছি!</string>
+    <string name="dakbhai_coo_3">নিরাপদে এসো ছোট্ট পোস্টকার্ড!</string>
+    <string name="dakbhai_coo_4">ব্রর! পোস্ট অফিসের খবর দেখছি!</string>
+</resources>
