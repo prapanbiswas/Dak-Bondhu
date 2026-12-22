@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import androidx.work.Configuration as WorkConfiguration
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [35])
 class ExampleRobolectricTest {
 
     private val sample1Json =
