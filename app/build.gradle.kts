@@ -16,7 +16,7 @@ android {
     applicationId = "com.aistudio.dakbondhu.bdpost"
     minSdk = 26
     targetSdk = 35
-    versionCode = 1
+    versionCode = System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 } ?: 1
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -43,7 +43,8 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
