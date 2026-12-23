@@ -69,10 +69,10 @@ class CrashRegressionTest {
 
         // Verify Bengali renders inside Battery AlertDialog too (if shown) and dismiss it
         val maybeLaterNodes = composeTestRule.onAllNodes(
-            androidx.compose.ui.test.hasText("পরে হবে")
+            androidx.compose.ui.test.hasText("পরে করব")
         ).fetchSemanticsNodes()
         if (maybeLaterNodes.isNotEmpty()) {
-            composeTestRule.onNode(androidx.compose.ui.test.hasText("পরে হবে")).performClick()
+            composeTestRule.onNode(androidx.compose.ui.test.hasText("পরে করব")).performClick()
             composeTestRule.waitForIdle()
         }
 
@@ -82,16 +82,9 @@ class CrashRegressionTest {
         composeTestRule.onNodeWithTag("tab_international").performClick()
         composeTestRule.waitForIdle()
 
-        // Open settings, scroll to raw response & about
+        // Open settings and scroll to about (raw response viewer was intentionally removed)
         composeTestRule.onNodeWithTag("open_settings_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNode(hasScrollToNodeAction())
-            .performScrollToNode(hasTestTag("open_raw_response_button"))
-        composeTestRule.onNodeWithTag("open_raw_response_button").performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        composeTestRule.waitForIdle()
-
         composeTestRule.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasTestTag("open_about_button"))
         composeTestRule.onNodeWithTag("open_about_button").performClick()
@@ -122,6 +115,10 @@ class CrashRegressionTest {
             .performScrollToNode(hasTestTag("detail_share_button"))
         composeTestRule.onNodeWithTag("detail_share_button").assertIsDisplayed().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("postcard_share_dialog").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("confirm_share_postcard_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("close_share_postcard_button").performClick()
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("detail_back_button").performClick()
         composeTestRule.waitForIdle()
 
@@ -151,10 +148,10 @@ class CrashRegressionTest {
         composeTestRule.mainClock.advanceTimeBy(1200L)
         composeTestRule.waitForIdle()
         val maybeLaterNodes = composeTestRule.onAllNodes(
-            androidx.compose.ui.test.hasText("পরে হবে")
+            androidx.compose.ui.test.hasText("পরে করব")
         ).fetchSemanticsNodes()
         if (maybeLaterNodes.isNotEmpty()) {
-            composeTestRule.onNode(androidx.compose.ui.test.hasText("পরে হবে")).performClick()
+            composeTestRule.onNode(androidx.compose.ui.test.hasText("পরে করব")).performClick()
             composeTestRule.waitForIdle()
         }
 

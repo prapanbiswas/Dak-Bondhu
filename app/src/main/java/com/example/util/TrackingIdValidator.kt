@@ -87,7 +87,7 @@ object TrackingIdValidator {
                 'L' -> "ট্র্যাকড প্যাকেট"
                 'U' -> "ছোট প্যাকেট"
                 'D' -> "দেশীয় ডাক"
-                else -> "ডাক আইটেম"
+                else -> "সাধারণ ডাক"
             }
         } else {
             when (prefix.uppercase(Locale.US).firstOrNull()) {

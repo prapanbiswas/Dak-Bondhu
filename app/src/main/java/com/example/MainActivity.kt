@@ -77,7 +77,6 @@ import com.example.ui.screens.AddParcelBottomSheet
 import com.example.ui.screens.DomesticParcelDetailScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ParcelDetailScreen
-import com.example.ui.screens.RawResponseScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.AirmailIndigo
 import com.example.ui.theme.CrispIvory
@@ -93,7 +92,6 @@ object Routes {
     const val HOME = "home"
     const val DETAIL = "detail/{trackingId}"
     const val SETTINGS = "settings"
-    const val RAW_RESPONSE = "raw_response"
     const val ABOUT = "about"
 
     fun detail(trackingId: String) = "detail/${Uri.encode(trackingId)}"
@@ -356,16 +354,7 @@ private fun DakBondhuRoot(
                         onSetNotificationsEnabled = { viewModel.setNotificationsEnabled(it) },
                         onSetAppLanguage = onLanguageSelected,
                         onClearHistory = { viewModel.clearAllHistory() },
-                        onOpenRawResponse = { navController.navigate(Routes.RAW_RESPONSE) },
                         onOpenAbout = { navController.navigate(Routes.ABOUT) }
-                    )
-                }
-
-                composable(Routes.RAW_RESPONSE) {
-                    RawResponseScreen(
-                        settings = settings,
-                        parcels = parcels,
-                        onBack = { navController.popBackStack() }
                     )
                 }
 

@@ -61,7 +61,7 @@ import com.example.ui.theme.FadedInk
 import com.example.ui.theme.HeritagePostGreen
 import com.example.ui.theme.KraftTan
 import com.example.ui.theme.LedgerRule
-import com.example.ui.theme.PlayfairDisplayFontFamily
+import com.example.ui.theme.NotoSerifBengaliFontFamily
 import com.example.ui.theme.PostalCrimson
 import com.example.ui.theme.PostcardPaper
 import com.example.ui.theme.SepiaInk
@@ -284,9 +284,9 @@ fun PerforatedStampBadge(
             Text(
                 text = topLabel,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 7.5.sp,
-                    lineHeight = 9.sp,
-                    letterSpacing = 0.3.sp,
+                    fontSize = 8.sp,
+                    lineHeight = 11.sp,
+                    letterSpacing = 0.2.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 color = accentColor,
@@ -611,11 +611,11 @@ fun PostcardCornerHeader(
     Column(modifier = modifier) {
         Text(
             text = title,
-            fontFamily = PlayfairDisplayFontFamily,
+            fontFamily = NotoSerifBengaliFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            letterSpacing = 1.6.sp,
+            fontSize = 11.5.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.8.sp,
             color = FadedInk
         )
         if (!subtitle.isNullOrBlank()) {

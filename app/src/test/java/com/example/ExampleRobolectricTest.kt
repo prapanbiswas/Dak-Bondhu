@@ -111,10 +111,50 @@ class ExampleRobolectricTest {
         }
         val bnContext = context.createConfigurationContext(bnConfig)
         val bnTitle = TrackingStageLabels.getTitle(bnContext, TrackingStage.INCOMING)
-        assertEquals("আগত (ইনকামিং)", bnTitle)
+        assertEquals("আগত ডাক", bnTitle)
 
         assertEquals("Posted abroad", context.getString(R.string.step_posted_abroad))
         assertEquals("Incoming", context.getString(R.string.step_incoming))
+    }
+
+    @Test
+    fun `postcard share renderer creates valid PNG for international and domestic mail`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val intlData = com.example.util.PostcardShareData(
+            trackingId = "RR123456789MV",
+            displayName = "রাফির জন্মদিনের উপহার",
+            serviceLabel = "রেজিস্টার্ড ডাক",
+            originCode = "MV",
+            originFlag = "🇲🇻",
+            originName = "মালদ্বীপ",
+            isDomestic = false,
+            isDelivered = false,
+            isProblem = false,
+            progressStepIndex = 1,
+            statusHeadline = "আগত ডাক",
+            locationLine = "Dhaka Airport Sorting Office",
+            dateLine = "১৫ ডিসে ২০২৬, ৬:১৩ AM",
+            isBangla = true
+        )
+        val domData = intlData.copy(
+            trackingId = "DP743148498BD",
+            originCode = "BD",
+            originFlag = "🇧🇩",
+            originName = "বাংলাদেশ",
+            isDomestic = true,
+            isDelivered = true,
+            statusHeadline = "বিতরিত"
+        )
+        val intlFile = com.example.util.PostcardShareRenderer.writePostcardPng(context, intlData)
+        val domFile = com.example.util.PostcardShareRenderer.writePostcardPng(context, domData)
+        assertTrue(intlFile.exists() && intlFile.length() > 1024L)
+        assertTrue(domFile.exists() && domFile.length() > 1024L)
+        val intlBmp = android.graphics.BitmapFactory.decodeFile(intlFile.absolutePath)
+        assertEquals(com.example.util.PostcardShareRenderer.WIDTH, intlBmp.width)
+        assertEquals(com.example.util.PostcardShareRenderer.HEIGHT, intlBmp.height)
+        intlBmp.recycle()
+        intlFile.delete()
+        domFile.delete()
     }
 
     @Test

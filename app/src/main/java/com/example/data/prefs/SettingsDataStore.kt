@@ -25,10 +25,7 @@ data class AppSettings(
     val hasShownBatteryPrompt: Boolean = false,
     val hasRequestedNotificationPermission: Boolean = false,
     val lastGlobalRefreshEpochMs: Long = 0L,
-    val appLanguage: String = "bn", // "bn", "en", "system"
-    val lastDebugRawHtml: String = "",
-    val lastDebugTrackingId: String = "",
-    val lastDebugTimestampMs: Long = 0L
+    val appLanguage: String = "bn" // "bn", "en", "system"
 )
 
 class SettingsDataStore(private val context: Context) {
@@ -65,9 +62,6 @@ class SettingsDataStore(private val context: Context) {
         val HAS_REQUESTED_NOTIFICATION_PERM = booleanPreferencesKey("has_requested_notification_perm")
         val LAST_GLOBAL_REFRESH_MS = longPreferencesKey("last_global_refresh_ms")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
-        val LAST_DEBUG_RAW_HTML = stringPreferencesKey("last_debug_raw_html")
-        val LAST_DEBUG_TRACKING_ID = stringPreferencesKey("last_debug_tracking_id")
-        val LAST_DEBUG_TIMESTAMP_MS = longPreferencesKey("last_debug_timestamp_ms")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dakBondhuDataStore.data.map { prefs ->
@@ -78,10 +72,7 @@ class SettingsDataStore(private val context: Context) {
             hasShownBatteryPrompt = prefs[Keys.HAS_SHOWN_BATTERY_PROMPT] ?: false,
             hasRequestedNotificationPermission = prefs[Keys.HAS_REQUESTED_NOTIFICATION_PERM] ?: false,
             lastGlobalRefreshEpochMs = prefs[Keys.LAST_GLOBAL_REFRESH_MS] ?: 0L,
-            appLanguage = prefs[Keys.APP_LANGUAGE] ?: readLanguageSync(context),
-            lastDebugRawHtml = prefs[Keys.LAST_DEBUG_RAW_HTML].orEmpty(),
-            lastDebugTrackingId = prefs[Keys.LAST_DEBUG_TRACKING_ID].orEmpty(),
-            lastDebugTimestampMs = prefs[Keys.LAST_DEBUG_TIMESTAMP_MS] ?: 0L
+            appLanguage = prefs[Keys.APP_LANGUAGE] ?: readLanguageSync(context)
         )
     }
 
@@ -120,26 +111,5 @@ class SettingsDataStore(private val context: Context) {
         val valid = normalizeLanguage(langCode)
         saveLanguageSync(context, valid)
         context.dakBondhuDataStore.edit { it[Keys.APP_LANGUAGE] = valid }
-    }
-
-    suspend fun saveLastDebugResponse(trackingId: String, rawHtml: String) {
-        val capped = if (rawHtml.length > AppConfig.RAW_HTML_MAX_CHARS) {
-            rawHtml.take(AppConfig.RAW_HTML_MAX_CHARS) + "\n<!-- truncated -->"
-        } else {
-            rawHtml
-        }
-        context.dakBondhuDataStore.edit {
-            it[Keys.LAST_DEBUG_TRACKING_ID] = trackingId
-            it[Keys.LAST_DEBUG_RAW_HTML] = capped
-            it[Keys.LAST_DEBUG_TIMESTAMP_MS] = System.currentTimeMillis()
-        }
-    }
-
-    suspend fun clearDebugResponse() {
-        context.dakBondhuDataStore.edit {
-            it.remove(Keys.LAST_DEBUG_RAW_HTML)
-            it.remove(Keys.LAST_DEBUG_TRACKING_ID)
-            it.remove(Keys.LAST_DEBUG_TIMESTAMP_MS)
-        }
     }
 }

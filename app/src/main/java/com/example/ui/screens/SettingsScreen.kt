@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -58,11 +57,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.prefs.AppSettings
 import com.example.ui.components.AirmailChevronBorder
 import com.example.ui.components.PostcardPaperBackground
+import com.example.ui.components.PostcardRuledDivider
+import com.example.ui.components.PostmarkCancellationSeal
+import com.example.ui.theme.AirmailIndigo
 import com.example.ui.theme.AntiqueBrassSoft
 import com.example.ui.theme.CrispIvory
 import com.example.ui.theme.FadedInk
@@ -82,7 +86,6 @@ fun SettingsScreen(
     onSetNotificationsEnabled: (Boolean) -> Unit,
     onSetAppLanguage: (String) -> Unit,
     onClearHistory: () -> Unit,
-    onOpenRawResponse: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
     val context = LocalContext.current
@@ -129,7 +132,10 @@ fun SettingsScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Language Toggle (Promoted to top for quick বাংলা / English switch)
+                    // Section 1: Language
+                    item {
+                        SettingsSectionHeader(stringResource(R.string.settings_section_language))
+                    }
                     item {
                         SettingsCard(showAirmailTop = true) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,7 +160,7 @@ fun SettingsScreen(
                                     FilterChip(
                                         selected = settings.appLanguage == code,
                                         onClick = { onSetAppLanguage(code) },
-                                        label = { Text(label, maxLines = 1) },
+                                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = AntiqueBrassSoft,
                                             selectedLabelColor = SepiaInk
@@ -168,11 +174,14 @@ fun SettingsScreen(
                         }
                     }
 
-                    // Refresh Interval (International auto-watch)
+                    // Section 2: Tracking & Alerts
+                    item {
+                        SettingsSectionHeader(stringResource(R.string.settings_section_tracking))
+                    }
                     item {
                         SettingsCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = SepiaInk)
+                                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = AirmailIndigo)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
@@ -208,17 +217,16 @@ fun SettingsScreen(
                                     )
                                 }
                             }
-                        }
-                    }
 
-                    // Notifications Toggle
-                    item {
-                        SettingsCard {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            PostcardRuledDivider(dashed = true)
+                            Spacer(modifier = Modifier.height(14.dp))
+
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = SepiaInk)
+                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = AirmailIndigo)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -238,23 +246,23 @@ fun SettingsScreen(
                                     modifier = Modifier.testTag("notifications_switch")
                                 )
                             }
-                        }
-                    }
 
-                    // Battery Optimization Shortcut
-                    item {
-                        SettingsCard(
-                            onClick = {
-                                runCatching {
-                                    context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                                }
-                            }
-                        ) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            PostcardRuledDivider(dashed = true)
+                            Spacer(modifier = Modifier.height(10.dp))
+
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        runCatching {
+                                            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                        }
+                                    }
+                                    .padding(vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Rounded.BatteryChargingFull, contentDescription = null, tint = SepiaInk)
+                                Icon(Icons.Rounded.BatteryChargingFull, contentDescription = null, tint = AirmailIndigo)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -282,20 +290,53 @@ fun SettingsScreen(
                                         )
                                     }
                                 } else {
-                                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = FadedInk)
                                 }
                             }
                         }
                     }
 
-                    // Clear History
+                    // Section 3: Data & Info
                     item {
-                        SettingsCard(
-                            onClick = { showClearDialog = true },
-                            testTag = "clear_history_button"
-                        ) {
+                        SettingsSectionHeader(stringResource(R.string.settings_section_data))
+                    }
+                    item {
+                        SettingsCard {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("open_about_button")
+                                    .clickable(onClick = onOpenAbout)
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Info, contentDescription = null, tint = SepiaInk)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.settings_about),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = SepiaInk
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_about_desc),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = FadedInk
+                                    )
+                                }
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = FadedInk)
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+                            PostcardRuledDivider(dashed = true)
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("clear_history_button")
+                                    .clickable { showClearDialog = true }
+                                    .padding(vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = PostalCrimson)
@@ -316,57 +357,21 @@ fun SettingsScreen(
                         }
                     }
 
-                    // About
+                    // Subtle postal seal footer
                     item {
-                        SettingsCard(
-                            onClick = onOpenAbout,
-                            testTag = "open_about_button"
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Rounded.Info, contentDescription = null, tint = SepiaInk)
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.settings_about),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = SepiaInk
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.settings_about_desc),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = FadedInk
-                                    )
-                                }
-                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-                            }
-                        }
-                    }
-
-                    // Quiet diagnostic viewer tucked cleanly at the very bottom
-                    item {
-                        Row(
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .testTag("open_raw_response_button")
-                                .clickable(onClick = onOpenRawResponse)
-                                .padding(horizontal = 8.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(top = 8.dp, bottom = 16.dp)
                         ) {
-                            Icon(Icons.Rounded.Code, contentDescription = null, tint = FadedInk)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.settings_raw_response),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = FadedInk,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = FadedInk
+                            PostmarkCancellationSeal(
+                                topText = stringResource(R.string.postmark_dhaka_top),
+                                centerText = stringResource(R.string.postmark_dak_center),
+                                bottomText = "BD",
+                                inkColor = AirmailIndigo.copy(alpha = 0.55f),
+                                size = 54.dp,
+                                showWaveBars = true
                             )
                         }
                     }
@@ -403,26 +408,39 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsSectionHeader(title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp, start = 4.dp, end = 4.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = FadedInk
+        )
+        PostcardRuledDivider(modifier = Modifier.weight(1f), dashed = true)
+    }
+}
+
+@Composable
 private fun SettingsCard(
     showAirmailTop: Boolean = false,
-    onClick: (() -> Unit)? = null,
-    testTag: String? = null,
     content: @Composable () -> Unit
 ) {
-    val baseMod = Modifier
-        .fillMaxWidth()
-        .let { if (testTag != null) it.testTag(testTag) else it }
-        .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(12.dp),
         color = CrispIvory,
         border = BorderStroke(1.dp, VintageBorder),
-        modifier = baseMod
+        shadowElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (showAirmailTop) {
-                AirmailChevronBorder(height = 4.dp)
+                AirmailChevronBorder(height = 5.dp)
             }
             Column(modifier = Modifier.padding(16.dp)) {
                 content()

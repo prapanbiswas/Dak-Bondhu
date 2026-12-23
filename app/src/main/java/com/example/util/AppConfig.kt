@@ -21,6 +21,5 @@ object AppConfig {
     const val DEFAULT_REFRESH_INTERVAL_HOURS = 2
     val REFRESH_INTERVAL_OPTIONS_HOURS = listOf(1, 2, 4, 6)
 
-    const val RAW_HTML_MAX_CHARS = 24_000
     const val MASCOT_SLEEP_IDLE_TIMEOUT_MS = 20_000L
 }

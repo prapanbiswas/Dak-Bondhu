@@ -3,7 +3,6 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +73,7 @@ import com.example.ui.components.ConfettiCanvas
 import com.example.ui.components.ParcelSkeletonCard
 import com.example.ui.components.PostcardPaperBackground
 import com.example.ui.components.PostcardRuledDivider
+import com.example.ui.components.PostcardShareDialog
 import com.example.ui.components.PostmarkCancellationSeal
 import com.example.ui.components.RouteCard
 import com.example.ui.components.TimelineNodeIcon
@@ -98,6 +98,7 @@ import com.example.ui.theme.SepiaInk
 import com.example.ui.theme.VintageBorder
 import com.example.ui.theme.WaxOrange
 import com.example.ui.theme.WaxOrangeSoft
+import com.example.util.PostcardShareData
 import com.example.util.TimeFormatter
 import com.example.util.TrackingStageLabels
 import kotlinx.coroutines.launch
@@ -116,10 +117,12 @@ fun ParcelDetailScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showShareDialog by remember { mutableStateOf(false) }
 
     val parcel = parcelWithEvents?.parcel
     val events = parcelWithEvents?.orderedEvents.orEmpty()
     val copiedMsg = stringResource(R.string.copied_tracking_id)
+    val shareErrorMsg = stringResource(R.string.share_postcard_error)
 
     PostcardPaperBackground {
         Scaffold(
@@ -194,7 +197,6 @@ fun ParcelDetailScreen(
             val hasScans = latestEvent != null
             val latestRawStatus = latestEvent?.statusText.orEmpty()
             val latestRawLocation = latestEvent?.locationText.orEmpty()
-            val latestRawTime = latestEvent?.timestampText.orEmpty()
             val activeStage = latestEvent?.stage ?: TrackingStage.UNKNOWN_UPDATE
 
             val mascotScene = when {
@@ -437,34 +439,10 @@ fun ParcelDetailScreen(
                             }
 
                             OutlinedButton(
-                                onClick = {
-                                    val friendlyTitle = if (hasScans) {
-                                        TrackingStageLabels.getTitle(context, activeStage, latestRawStatus)
-                                    } else {
-                                        context.getString(R.string.no_tracking_info_yet)
-                                    }
-                                    val shareText = buildString {
-                                        append(parcel.nickname.ifBlank { context.getString(R.string.header_brand_title) })
-                                        append(" (${parcel.trackingId})\n")
-                                        append("$friendlyTitle\n")
-                                        if (latestRawLocation.isNotBlank()) {
-                                            append("${TimeFormatter.toTitleCaseLocation(latestRawLocation)}\n")
-                                        }
-                                        if (latestRawTime.isNotBlank()) {
-                                            append(latestRawTime)
-                                        }
-                                    }
-                                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, shareText)
-                                    }
-                                    runCatching {
-                                        context.startActivity(Intent.createChooser(sendIntent, null))
-                                    }
-                                },
+                                onClick = { showShareDialog = true },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
-                                    .weight(0.9f)
+                                    .weight(1.0f)
                                     .height(48.dp)
                                     .testTag("detail_share_button")
                             ) {
@@ -613,6 +591,24 @@ fun ParcelDetailScreen(
                     Text(stringResource(R.string.cancel))
                 }
             }
+        )
+    }
+
+    if (showShareDialog && parcelWithEvents != null && parcel != null) {
+        val shareData = remember(parcelWithEvents, isBangla) {
+            PostcardShareData.fromParcel(context, parcelWithEvents, isBangla)
+        }
+        PostcardShareDialog(
+            data = shareData,
+            onCopyId = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Tracking ID", parcel.trackingId))
+                scope.launch { snackbarHostState.showSnackbar(copiedMsg) }
+            },
+            onShareFailed = {
+                scope.launch { snackbarHostState.showSnackbar(shareErrorMsg) }
+            },
+            onDismiss = { showShareDialog = false }
         )
     }
 }

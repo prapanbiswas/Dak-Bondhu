@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -79,18 +80,17 @@ import com.example.R
 import com.example.data.db.ParcelWithEvents
 import com.example.ui.components.PerforatedStampBadge
 import com.example.ui.components.PostcardPaperBackground
+import com.example.ui.components.PostcardShareDialog
 import com.example.ui.components.PostmarkCancellationSeal
 import com.example.ui.components.VintagePostcardSurface
 import com.example.ui.components.WaxSealPill
 import com.example.ui.theme.AirmailIndigo
 import com.example.ui.theme.AirmailIndigoSoft
-import com.example.ui.theme.AntiqueBrass
 import com.example.ui.theme.AntiqueBrassSoft
 import com.example.ui.theme.CourierPrimeFontFamily
 import com.example.ui.theme.CrispIvory
 import com.example.ui.theme.FadedInk
 import com.example.ui.theme.HeritagePostGreen
-import com.example.ui.theme.HeritagePostGreenSoft
 import com.example.ui.theme.PostalCrimson
 import com.example.ui.theme.PostcardPaper
 import com.example.ui.theme.SepiaInk
@@ -99,6 +99,7 @@ import com.example.ui.theme.WaxOrange
 import com.example.ui.theme.WaxOrangeSoft
 import com.example.util.AppConfig
 import com.example.util.CountryCatalog
+import com.example.util.PostcardShareData
 import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -116,6 +117,7 @@ fun DomesticParcelDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showShareDialog by remember { mutableStateOf(false) }
     var useReportPortal by remember { mutableStateOf(false) }
     var loadProgress by remember { mutableIntStateOf(0) }
     var isLoading by remember { mutableStateOf(true) }
@@ -135,6 +137,7 @@ fun DomesticParcelDetailScreen(
     }
 
     val copiedMsg = stringResource(R.string.copied_tracking_id)
+    val shareErrorMsg = stringResource(R.string.share_postcard_error)
     val parcel = parcelWithEvents?.parcel
 
     PostcardPaperBackground {
@@ -201,6 +204,16 @@ fun DomesticParcelDetailScreen(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                     contentDescription = stringResource(R.string.open_in_browser),
+                                    tint = AirmailIndigo
+                                )
+                            }
+                            IconButton(
+                                onClick = { showShareDialog = true },
+                                modifier = Modifier.testTag("domestic_share_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = stringResource(R.string.share_postcard_title),
                                     tint = AirmailIndigo
                                 )
                             }
@@ -591,6 +604,24 @@ fun DomesticParcelDetailScreen(
                     Text(stringResource(R.string.cancel))
                 }
             }
+        )
+    }
+
+    if (showShareDialog && parcelWithEvents != null && parcel != null) {
+        val shareData = remember(parcelWithEvents, isBangla) {
+            PostcardShareData.fromParcel(context, parcelWithEvents, isBangla)
+        }
+        PostcardShareDialog(
+            data = shareData,
+            onCopyId = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Tracking ID", parcel.trackingId))
+                scope.launch { snackbarHostState.showSnackbar(copiedMsg) }
+            },
+            onShareFailed = {
+                scope.launch { snackbarHostState.showSnackbar(shareErrorMsg) }
+            },
+            onDismiss = { showShareDialog = false }
         )
     }
 }

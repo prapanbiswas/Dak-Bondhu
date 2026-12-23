@@ -400,35 +400,41 @@ private fun PostcardGreetingHeader(
                 }
             }
 
-            if (activeTab == MailType.INTERNATIONAL) {
-                Spacer(modifier = Modifier.height(8.dp))
-                PostcardRuledDivider(dashed = true)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+            Spacer(modifier = Modifier.height(8.dp))
+            PostcardRuledDivider(dashed = true)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    color = KraftTan.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(6.dp)
                 ) {
-                    Surface(
-                        color = KraftTan.copy(alpha = 0.55f),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.last_updated_format, lastUpdatedLabel),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = FadedInk,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-                    PostmarkCancellationSeal(
-                        topText = stringResource(R.string.postmark_dhaka_top),
-                        centerText = stringResource(R.string.postmark_dak_center),
-                        bottomText = "BD",
-                        inkColor = AirmailIndigo.copy(alpha = 0.72f),
-                        size = 44.dp,
-                        rotationDegrees = -9f
+                    Text(
+                        text = if (activeTab == MailType.INTERNATIONAL) {
+                            stringResource(R.string.last_updated_format, lastUpdatedLabel)
+                        } else {
+                            stringResource(R.string.domestic_live_portal_badge)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FadedInk,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
+                PostmarkCancellationSeal(
+                    topText = stringResource(R.string.postmark_dhaka_top),
+                    centerText = stringResource(R.string.postmark_dak_center),
+                    bottomText = "BD",
+                    inkColor = if (activeTab == MailType.INTERNATIONAL) {
+                        AirmailIndigo.copy(alpha = 0.72f)
+                    } else {
+                        PostalCrimson.copy(alpha = 0.72f)
+                    },
+                    size = 46.dp,
+                    rotationDegrees = -9f
+                )
             }
         }
     }
@@ -612,8 +618,8 @@ private fun InternationalPostcardSummaryCard(
                     codeLabel = parcel.sendingCountryCode.uppercase(),
                     denomination = "",
                     accentColor = if (parcel.isDelivered) HeritagePostGreen else AirmailIndigo,
-                    stampWidth = 48.dp,
-                    stampHeight = 56.dp,
+                    stampWidth = 52.dp,
+                    stampHeight = 62.dp,
                     rotationDegrees = -3f
                 )
 
@@ -775,8 +781,8 @@ private fun DomesticPostcardSummaryCard(
                         codeLabel = "BD",
                         denomination = if (isBangla) "৳৫" else "",
                         accentColor = if (parcel.isDelivered) HeritagePostGreen else PostalCrimson,
-                        stampWidth = 50.dp,
-                        stampHeight = 56.dp,
+                        stampWidth = 54.dp,
+                        stampHeight = 62.dp,
                         rotationDegrees = -2f
                     )
 

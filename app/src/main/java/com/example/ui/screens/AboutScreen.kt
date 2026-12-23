@@ -138,7 +138,8 @@ fun AboutScreen(onBack: () -> Unit) {
                         text = stringResource(R.string.about_privacy_note),
                         style = MaterialTheme.typography.labelMedium,
                         color = FadedInk,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
             }

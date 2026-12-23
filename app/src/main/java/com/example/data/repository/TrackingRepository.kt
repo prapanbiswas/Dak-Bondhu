@@ -233,7 +233,6 @@ class TrackingRepository(
 
             is ApiFetchResult.Success -> {
                 val now = System.currentTimeMillis()
-                settingsDataStore.saveLastDebugResponse(parcel.trackingId, fetchResult.html)
 
                 val parsed = parser.parse(fetchResult.html, parcel.trackingId)
                 val existingHashes = parcelDao.getEventHashesForParcel(parcel.trackingId).toHashSet()
@@ -295,7 +294,7 @@ class TrackingRepository(
                     lastNotifiedEventKey = latestKey ?: parcel.lastNotifiedEventKey,
                     fetchState = nextFetchState.name,
                     lastError = null,
-                    rawHtml = fetchResult.html.take(AppConfig.RAW_HTML_MAX_CHARS)
+                    rawHtml = null
                 )
                 parcelDao.updateParcel(updatedParcel)
 
@@ -336,7 +335,6 @@ class TrackingRepository(
 
     suspend fun clearAllHistory() {
         parcelDao.deleteAllParcels()
-        settingsDataStore.clearDebugResponse()
         watcherCoordinator.stopWatching()
     }
 

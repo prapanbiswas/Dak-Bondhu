@@ -66,13 +66,18 @@
     <string name="cancel">Cancel</string>
     <string name="clear">Clear</string>
     <string name="copy">Copy</string>
-    <string name="share">Share</string>
+    <string name="share">Postcard</string>
+    <string name="close">Close</string>
     <string name="undo">Undo</string>
     <string name="parcel_removed_msg">Removed %1$s</string>
     <string name="refresh_now">Refresh now</string>
     <string name="parcel_not_found">Item not found.</string>
     <string name="copied_tracking_id">Tracking ID copied!</string>
-    <string name="copied_raw_html">Raw response copied!</string>
+
+    <string name="share_postcard_title">Share Postcard</string>
+    <string name="share_postcard_subtitle">Send a vintage postal card image with this item\'s latest status</string>
+    <string name="share_postcard_action">Share as Image</string>
+    <string name="share_postcard_error">Could not generate postcard image, please try again</string>
 
     <string name="delete_parcel_title">Remove tracking item?</string>
     <string name="delete_parcel_message">Remove %1$s and its saved local history?</string>
@@ -81,6 +86,9 @@
     <string name="tracking_history_title">Postal Ledger</string>
 
     <string name="settings">Settings</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_section_tracking">Tracking &amp; Alerts</string>
+    <string name="settings_section_data">Data &amp; Info</string>
     <string name="settings_refresh_interval">Background refresh interval</string>
     <string name="settings_refresh_interval_desc">How often Dakbhai checks international mail</string>
     <string name="hours_short">%1$dh</string>
@@ -91,8 +99,6 @@
     <string name="settings_battery_opt">Background reliability</string>
     <string name="battery_unrestricted_ok">Battery optimization is disabled for reliable alerts</string>
     <string name="battery_restricted_tap">Tap to exempt Dak Bondhu from battery limits</string>
-    <string name="settings_raw_response">Raw response viewer</string>
-    <string name="raw_response_empty">No responses recorded yet. Add or refresh an international item first.</string>
     <string name="settings_clear_history">Clear all items &amp; history</string>
     <string name="settings_clear_history_desc">Delete every tracked item and stop background watch</string>
     <string name="clear_history_confirm_title">Clear all history?</string>
