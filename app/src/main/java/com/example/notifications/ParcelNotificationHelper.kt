@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Path
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -18,6 +21,7 @@ import com.example.R
 import com.example.data.db.ParcelEventEntity
 import com.example.data.db.TrackedParcelEntity
 import com.example.data.parser.TrackingStage
+import com.example.util.CountryCatalog
 import com.example.util.TimeFormatter
 import com.example.util.TrackingStageLabels
 import java.util.Locale
@@ -60,6 +64,36 @@ class ParcelNotificationHelper(private val context: Context) {
         notificationManager.createNotificationChannel(updatesChannel)
     }
 
+    /**
+     * Renders a circular badge bitmap combining the golden sunburst background and the
+     * full-color 3D Dakbhai mascot bird for rich notification displays.
+     */
+    private fun getMascotLargeIcon(ctx: Context): Bitmap? {
+        return try {
+            val density = ctx.resources.displayMetrics.density
+            val sizePx = (64 * density).toInt().coerceAtLeast(96)
+            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+
+            val clipPath = Path().apply {
+                addCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, Path.Direction.CW)
+            }
+            canvas.clipPath(clipPath)
+
+            val bg = ContextCompat.getDrawable(ctx, R.drawable.ic_launcher_background)
+            bg?.setBounds(0, 0, sizePx, sizePx)
+            bg?.draw(canvas)
+
+            val fg = ContextCompat.getDrawable(ctx, R.drawable.ic_launcher_foreground)
+            fg?.setBounds(0, 0, sizePx, sizePx)
+            fg?.draw(canvas)
+
+            bitmap
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     fun buildWatchNotification(activeCount: Int, appLanguage: String = "system"): Notification {
         ensureChannelsCreated()
         val isBangla = resolveIsBangla(appLanguage)
@@ -87,7 +121,7 @@ class ParcelNotificationHelper(private val context: Context) {
             )
         }
 
-        return NotificationCompat.Builder(context, CHANNEL_WATCH_SERVICE)
+        val builder = NotificationCompat.Builder(context, CHANNEL_WATCH_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_dakbhai)
             .setContentTitle(title)
             .setContentText(text)
@@ -96,7 +130,10 @@ class ParcelNotificationHelper(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(pendingIntent)
-            .build()
+
+        getMascotLargeIcon(context)?.let { builder.setLargeIcon(it) }
+
+        return builder.build()
     }
 
     fun notifyParcelUpdate(
@@ -120,36 +157,72 @@ class ParcelNotificationHelper(private val context: Context) {
             "$friendlyTitle: $displayLabel"
         }
 
+        // Clean collapsed summary: location and scan time
         val formattedLocation = TimeFormatter.toTitleCaseLocation(newest.locationText)
-        val formattedDate = TimeFormatter.formatEventDisplayDate(newest.eventEpochMs, newest.timestampText)
-        val shortBody = listOf(formattedLocation, formattedDate)
+        val shortDate = TimeFormatter.formatNotificationDate(newest.eventEpochMs, newest.timestampText)
+        val collapsedBody = listOf(formattedLocation, shortDate)
             .filter { it.isNotBlank() }
-            .joinToString(", ")
+            .joinToString(" • ")
             .ifBlank { displayLabel }
 
-        val expandedLines = latestEvents.take(3).map { event ->
-            val stageLabel = TrackingStageLabels.getTitle(localizedContext, event.stage, event.statusText)
-            val loc = TimeFormatter.toTitleCaseLocation(event.locationText)
-            val dt = TimeFormatter.formatEventDisplayDate(event.eventEpochMs, event.timestampText)
-            val meta = listOf(loc, dt).filter { it.isNotBlank() }.joinToString(", ")
-            val originalLine = event.statusText.trim()
-                .takeIf { it.isNotBlank() && !it.equals(stageLabel, ignoreCase = true) }
-                ?.let { "\n  $it" }
-                .orEmpty()
-            if (meta.isNotBlank()) {
-                "• $stageLabel\n  $meta$originalLine"
-            } else {
-                "• $stageLabel$originalLine"
-            }
+        // Rich, structured expanded breakdown: exact status, official terminology,
+        // scan location, full date/time in Asia/Dhaka, route with flags, tracking ID, and history
+        val rawStatus = newest.statusText.trim()
+        val showRawStatus = rawStatus.isNotBlank() && !rawStatus.equals(friendlyTitle, ignoreCase = true)
+        val formattedFullDate = TimeFormatter.formatEventDisplayDate(newest.eventEpochMs, newest.timestampText, isBangla = isBangla)
+
+        val originFlag = CountryCatalog.isoToFlagEmoji(parcel.sendingCountryCode)
+        val originName = CountryCatalog.getName(parcel.sendingCountryCode, isBangla = isBangla)
+        val routeText = if (parcel.isDomestic) {
+            if (isBangla) "বাংলাদেশ ডাক (অভ্যন্তরীণ) 🇧🇩" else "Bangladesh Post (Domestic) 🇧🇩"
+        } else {
+            if (isBangla) "$originName $originFlag → বাংলাদেশ 🇧🇩" else "$originName $originFlag → Bangladesh 🇧🇩"
         }
 
         val bigText = buildString {
-            append(displayLabel)
-            if (parcel.nickname.isNotBlank()) {
-                append(" (${parcel.trackingId})")
+            if (isBangla) {
+                append("📦 বর্তমান অবস্থা: $friendlyTitle")
+                if (showRawStatus) {
+                    append(" (অফিসিয়াল: $rawStatus)")
+                }
+                if (formattedLocation.isNotBlank()) {
+                    append("\n📍 অবস্থান: $formattedLocation")
+                }
+                if (formattedFullDate.isNotBlank()) {
+                    append("\n🕒 সময়: $formattedFullDate")
+                }
+                append("\n✈️ রুট: $routeText")
+                append("\n🏷️ ট্র্যাকিং আইডি: ${parcel.trackingId}")
+            } else {
+                append("📦 Current Status: $friendlyTitle")
+                if (showRawStatus) {
+                    append(" (Official: $rawStatus)")
+                }
+                if (formattedLocation.isNotBlank()) {
+                    append("\n📍 Location: $formattedLocation")
+                }
+                if (formattedFullDate.isNotBlank()) {
+                    append("\n🕒 Date & Time: $formattedFullDate")
+                }
+                append("\n✈️ Route: $routeText")
+                append("\n🏷️ Tracking ID: ${parcel.trackingId}")
             }
-            append("\n\n")
-            append(expandedLines.joinToString("\n\n"))
+
+            val previousScans = latestEvents.drop(1).take(3)
+            if (previousScans.isNotEmpty()) {
+                val historyHeader = if (isBangla) "\n\n📜 পূর্ববর্তী স্ক্যান:" else "\n\n📜 Previous scans:"
+                append(historyHeader)
+                previousScans.forEach { prev ->
+                    val prevStage = TrackingStageLabels.getTitle(localizedContext, prev.stage, prev.statusText)
+                    val prevLoc = TimeFormatter.toTitleCaseLocation(prev.locationText)
+                    val prevDt = TimeFormatter.formatEventDisplayDate(prev.eventEpochMs, prev.timestampText, isBangla = isBangla)
+                    val prevMeta = listOf(prevLoc, prevDt).filter { it.isNotBlank() }.joinToString(", ")
+                    append("\n• $prevStage")
+                    if (prevMeta.isNotBlank()) {
+                        append(" — $prevMeta")
+                    }
+                }
+            }
         }
 
         val rawNotifId = parcel.trackingId.hashCode()
@@ -166,11 +239,11 @@ class ParcelNotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_PARCEL_UPDATES)
+        val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_PARCEL_UPDATES)
             .setSmallIcon(R.drawable.ic_stat_dakbhai)
             .setContentTitle(title)
-            .setContentText(shortBody)
-            .setSubText(displayLabel)
+            .setContentText(collapsedBody)
+            .setSubText(parcel.trackingId)
             .setStyle(
                 NotificationCompat.BigTextStyle()
                     .setBigContentTitle(title)
@@ -180,10 +253,11 @@ class ParcelNotificationHelper(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(pendingIntent)
-            .build()
+
+        getMascotLargeIcon(context)?.let { notificationBuilder.setLargeIcon(it) }
 
         try {
-            NotificationManagerCompat.from(context).notify(notifId, notification)
+            NotificationManagerCompat.from(context).notify(notifId, notificationBuilder.build())
         } catch (_: SecurityException) {
             // Permission revoked between check and notify.
         }

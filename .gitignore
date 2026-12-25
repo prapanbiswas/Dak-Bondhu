@@ -31,8 +31,9 @@ local.properties
 debug.keystore
 google-services.json
 
-# Keep Gradle wrapper jar tracked for CI
+# Keep Gradle wrapper jar and persistent base64 debug keystore tracked for CI
 !gradle/wrapper/gradle-wrapper.jar
+!debug.keystore.base64
 
 # OS & temporary files
 .DS_Store

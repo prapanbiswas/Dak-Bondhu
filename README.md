@@ -24,7 +24,7 @@ A vintage postcard-themed Android tracker for Bangladesh Post international and 
    - If prompted, tap **Settings** and enable **Allow from this source** for your browser or file manager.
    - Return and tap **Install**.
 
-> **Updating over an existing install:** Android only installs an update on top of an older version if both APKs were signed with the **same signing key**. Releases built with the repository's `KEYSTORE_BASE64` secret update seamlessly. If a release falls back to an ephemeral debug key (no signing secrets configured), uninstall the previous version before installing the new one.
+> **Updating over an existing install:** Android only installs an update on top of an older version if both APKs were signed with the **same signing key**. The repository includes a persistent signing certificate (`debug.keystore.base64`, valid through 2054) so all GitHub Releases update seamlessly over previous builds without needing to uninstall or losing saved data. If you configure custom `KEYSTORE_BASE64` production secrets in GitHub repository settings, releases signed with your production key will update smoothly across all your releases.
 
 ## Automated releases
 

@@ -34,6 +34,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -240,10 +241,63 @@ class ExampleRobolectricTest {
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
 
+        val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty()
+
         assertEquals("Incoming: Gift for Rafi", title)
+        assertEquals("RR123456789MV", subText)
         assertFalse(title.contains("Arrived in Bangladesh", ignoreCase = true))
         assertTrue(text.contains("Dhaka Airport Sorting Office"))
         assertTrue(bigText.contains("Incomming"))
+        assertTrue(bigText.contains("Location: Dhaka Airport Sorting Office"))
+        assertTrue(bigText.contains("Route:"))
+        assertTrue(bigText.contains("Maldives 🇲🇻 → Bangladesh 🇧🇩"))
+        assertNotNull(posted.first().getLargeIcon())
+    }
+
+    @Test
+    fun `bengali notification shows natural bangla title, route, and rich expanded status`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val helper = ParcelNotificationHelper(context)
+
+        val parcel = TrackedParcelEntity(
+            trackingId = "RR123456789MV",
+            nickname = "রাফির উপহার",
+            sendingCountryCode = "MV",
+            trackingStage = TrackingStage.INCOMING.name
+        )
+        val event = ParcelEventEntity(
+            trackingId = "RR123456789MV",
+            eventHash = "1797293599000|dhaka airport sorting office|incomming",
+            timestampText = "15-12-2026 06:13:19",
+            eventEpochMs = 1797293599000L,
+            statusText = "Incomming",
+            locationText = "DHAKA AIRPORT SORTING OFFICE",
+            trackingStage = TrackingStage.INCOMING.name,
+            sortOrder = 0,
+            discoveredAtEpochMs = 1797293600000L
+        )
+
+        helper.notifyParcelUpdate(
+            parcel = parcel,
+            latestEvents = listOf(event),
+            isDeliveredNow = false,
+            appLanguage = "bn"
+        )
+
+        val posted = Shadows.shadowOf(nm).allNotifications
+        assertTrue(posted.isNotEmpty())
+        val lastNotif = posted.last()
+        val extras = lastNotif.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
+
+        assertEquals("আগত ডাক: রাফির উপহার", title)
+        assertTrue(bigText.contains("বর্তমান অবস্থা: আগত ডাক"))
+        assertTrue(bigText.contains("অফিসিয়াল: Incomming"))
+        assertTrue(bigText.contains("রুট: মালদ্বীপ 🇲🇻 → বাংলাদেশ 🇧🇩"))
+        assertTrue(bigText.contains("ট্র্যাকিং আইডি: RR123456789MV"))
+        assertNotNull(lastNotif.getLargeIcon())
     }
 
     @Test

@@ -52,18 +52,26 @@ jobs:
           set -euo pipefail
           TEMP_KEYSTORE="${RUNNER_TEMP}/ci-build-key.jks"
           rm -f "$TEMP_KEYSTORE"
-          keytool -genkeypair \
-            -v \
-            -keystore "$TEMP_KEYSTORE" \
-            -storetype JKS \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -alias upload \
-            -storepass android \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            >/dev/null 2>&1
+          if [ -f "debug.keystore.base64" ]; then
+            base64 --decode debug.keystore.base64 > "$TEMP_KEYSTORE"
+            keytool -changealias -alias androiddebugkey -destalias upload -keystore "$TEMP_KEYSTORE" -storepass android >/dev/null 2>&1 || true
+          elif [ -f "debug.keystore" ]; then
+            cp "debug.keystore" "$TEMP_KEYSTORE"
+            keytool -changealias -alias androiddebugkey -destalias upload -keystore "$TEMP_KEYSTORE" -storepass android >/dev/null 2>&1 || true
+          else
+            keytool -genkeypair \
+              -v \
+              -keystore "$TEMP_KEYSTORE" \
+              -storetype JKS \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias upload \
+              -storepass android \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              >/dev/null 2>&1
+          fi
           echo "temp_keystore=$TEMP_KEYSTORE" >> "$GITHUB_OUTPUT"
 
       - name: Build release APK
@@ -135,18 +143,26 @@ jobs:
           else
             DEBUG_KEYSTORE="${RUNNER_TEMP}/debug-fallback.keystore"
             rm -f "$DEBUG_KEYSTORE"
-            keytool -genkeypair \
-              -keystore "$DEBUG_KEYSTORE" \
-              -storetype JKS \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -alias androiddebugkey \
-              -storepass android \
-              -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              >/dev/null 2>&1
-            echo "No KEYSTORE_BASE64 secret found; signing APK with a debug key."
+            if [ -f "debug.keystore.base64" ]; then
+              base64 --decode debug.keystore.base64 > "$DEBUG_KEYSTORE"
+              echo "Signing APK with repository persistent keystore (stable update certificate)."
+            elif [ -f "debug.keystore" ]; then
+              cp "debug.keystore" "$DEBUG_KEYSTORE"
+              echo "Signing APK with repository persistent debug.keystore (stable update certificate)."
+            else
+              keytool -genkeypair \
+                -keystore "$DEBUG_KEYSTORE" \
+                -storetype JKS \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -alias androiddebugkey \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US" \
+                >/dev/null 2>&1
+              echo "No persistent keystore found; generated fallback debug keystore."
+            fi
             "$APKSIGNER" sign \
               --ks "$DEBUG_KEYSTORE" \
               --ks-key-alias androiddebugkey \
