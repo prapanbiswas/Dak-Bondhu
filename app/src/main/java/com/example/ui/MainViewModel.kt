@@ -10,6 +10,10 @@ import com.example.data.prefs.SettingsDataStore
 import com.example.data.repository.AddParcelResult
 import com.example.data.repository.RefreshSummary
 import com.example.data.repository.TrackingRepository
+import com.example.data.update.AppReleaseInfo
+import com.example.data.update.DownloadStatus
+import com.example.data.update.UpdateCheckResult
+import com.example.data.update.UpdateManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,10 +22,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 
 class MainViewModel(
     private val repository: TrackingRepository,
-    private val settingsDataStore: SettingsDataStore
+    private val settingsDataStore: SettingsDataStore,
+    private val updateManager: UpdateManager
 ) : ViewModel() {
 
     val parcels: StateFlow<List<ParcelWithEvents>> = repository.parcelsFlow
@@ -54,6 +60,16 @@ class MainViewModel(
     private val _uiEvents = MutableSharedFlow<UiEvent>()
     val uiEvents = _uiEvents.asSharedFlow()
 
+    // In-App GitHub Releases Update States
+    private val _updateCheckResult = MutableStateFlow<UpdateCheckResult>(UpdateCheckResult.Idle)
+    val updateCheckResult: StateFlow<UpdateCheckResult> = _updateCheckResult.asStateFlow()
+
+    private val _downloadStatus = MutableStateFlow<DownloadStatus>(DownloadStatus.Idle)
+    val downloadStatus: StateFlow<DownloadStatus> = _downloadStatus.asStateFlow()
+
+    private val _showUpdateDialog = MutableStateFlow(false)
+    val showUpdateDialog: StateFlow<Boolean> = _showUpdateDialog.asStateFlow()
+
     fun setActiveMailTab(tab: MailType) {
         _activeMailTab.value = tab
     }
@@ -64,6 +80,8 @@ class MainViewModel(
         viewModelScope.launch {
             repository.syncWatcherOnAppActive()
             _lastRefreshSummary.value = repository.refreshAll(allowStartService = true)
+            // Silently check for GitHub releases updates in the background
+            checkForUpdates(isUserInitiated = false)
         }
     }
 
@@ -79,27 +97,12 @@ class MainViewModel(
         }
     }
 
-    fun addParcel(
-        rawTrackingId: String,
-        nickname: String,
-        mailType: MailType = MailType.INTERNATIONAL,
-        onSuccess: (String, MailType) -> Unit
-    ) {
+    fun addParcel(rawId: String, nickname: String, mailType: MailType = MailType.INTERNATIONAL, onAdded: (String, Boolean) -> Unit) {
         viewModelScope.launch {
-            when (val result = repository.addParcel(rawTrackingId, nickname, mailType)) {
-                is AddParcelResult.Added -> {
-                    _activeMailTab.value = mailType
-                    onSuccess(result.trackingId, mailType)
-                    if (mailType == MailType.INTERNATIONAL) {
-                        _lastRefreshSummary.value = repository.refreshSingle(result.trackingId)
-                    }
-                }
-                is AddParcelResult.AlreadyExists -> {
-                    _uiEvents.emit(UiEvent.ParcelAlreadyExists(result.trackingId))
-                }
-                is AddParcelResult.InvalidId -> {
-                    _uiEvents.emit(UiEvent.InvalidTrackingId)
-                }
+            when (val res = repository.addParcel(rawId, nickname, mailType)) {
+                is AddParcelResult.Added -> onAdded(res.trackingId, true)
+                is AddParcelResult.AlreadyExists -> _uiEvents.emit(UiEvent.ParcelAlreadyExists(res.trackingId))
+                is AddParcelResult.InvalidId -> _uiEvents.emit(UiEvent.InvalidTrackingId)
             }
         }
     }
@@ -112,22 +115,16 @@ class MainViewModel(
 
     fun deleteParcel(trackingId: String, emitUndo: Boolean = false) {
         viewModelScope.launch {
-            val snapshot = repository.deleteParcel(trackingId)
-            if (emitUndo && snapshot != null) {
-                _uiEvents.emit(UiEvent.ParcelDeleted(snapshot))
+            val removedItem = repository.deleteParcel(trackingId)
+            if (emitUndo && removedItem != null) {
+                _uiEvents.emit(UiEvent.ParcelDeleted(removedItem))
             }
         }
     }
 
-    fun restoreParcel(snapshot: ParcelWithEvents) {
+    fun restoreParcel(item: ParcelWithEvents) {
         viewModelScope.launch {
-            repository.restoreParcel(snapshot)
-        }
-    }
-
-    fun updateNickname(trackingId: String, nickname: String) {
-        viewModelScope.launch {
-            repository.updateNickname(trackingId, nickname)
+            repository.restoreParcel(item)
         }
     }
 
@@ -143,9 +140,9 @@ class MainViewModel(
         }
     }
 
-    fun setAppLanguage(langCode: String) {
+    fun setAppLanguage(languageCode: String) {
         viewModelScope.launch {
-            settingsDataStore.setAppLanguage(langCode)
+            settingsDataStore.setAppLanguage(languageCode)
         }
     }
 
@@ -174,6 +171,51 @@ class MainViewModel(
         }
     }
 
+    // In-App Updates Handlers
+    fun checkForUpdates(isUserInitiated: Boolean = false) {
+        viewModelScope.launch {
+            _updateCheckResult.value = UpdateCheckResult.Checking
+            val result = updateManager.checkForUpdates()
+            _updateCheckResult.value = result
+            if (isUserInitiated && result is UpdateCheckResult.UpdateAvailable) {
+                _showUpdateDialog.value = true
+            }
+        }
+    }
+
+    fun openUpdateDialog() {
+        _showUpdateDialog.value = true
+    }
+
+    fun dismissUpdateDialog() {
+        _showUpdateDialog.value = false
+        if (_downloadStatus.value is DownloadStatus.Error) {
+            _downloadStatus.value = DownloadStatus.Idle
+        }
+    }
+
+    fun downloadAndInstallUpdate(release: AppReleaseInfo) {
+        viewModelScope.launch {
+            _downloadStatus.value = DownloadStatus.Downloading(0L, release.apkSizeBytes, 0)
+            val result = updateManager.downloadApk(
+                downloadUrl = release.apkDownloadUrl,
+                targetFileName = release.apkFileName
+            ) { downloaded, total, percent ->
+                _downloadStatus.value = DownloadStatus.Downloading(downloaded, total, percent)
+            }
+            result.onSuccess { apkFile ->
+                _downloadStatus.value = DownloadStatus.ReadyToInstall(apkFile)
+                updateManager.launchInstaller(apkFile)
+            }.onFailure { error ->
+                _downloadStatus.value = DownloadStatus.Error(error.localizedMessage ?: "Download failed")
+            }
+        }
+    }
+
+    fun installDownloadedApk(file: File) {
+        updateManager.launchInstaller(file)
+    }
+
     sealed class UiEvent {
         data class ParcelAlreadyExists(val trackingId: String) : UiEvent()
         data class ParcelDeleted(val deleted: ParcelWithEvents) : UiEvent()
@@ -182,11 +224,12 @@ class MainViewModel(
 
     class Factory(
         private val repository: TrackingRepository,
-        private val settingsDataStore: SettingsDataStore
+        private val settingsDataStore: SettingsDataStore,
+        private val updateManager: UpdateManager
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return MainViewModel(repository, settingsDataStore) as T
+            return MainViewModel(repository, settingsDataStore, updateManager) as T
         }
     }
 }

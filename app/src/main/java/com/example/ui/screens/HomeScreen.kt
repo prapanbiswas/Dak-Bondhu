@@ -101,6 +101,14 @@ import com.example.ui.theme.SepiaInk
 import com.example.ui.theme.VintageBorder
 import com.example.ui.theme.WaxOrange
 import com.example.ui.theme.WaxOrangeSoft
+import com.example.data.update.UpdateCheckResult
+import com.example.ui.components.AirmailParAvionLabel
+import com.example.ui.components.BangladeshCommemorativeStamp
+import com.example.ui.components.CommemorativeStampDenomination
+import com.example.ui.components.CustomsClearanceStamp
+import com.example.ui.components.DeliveredWaxSealStamp
+import com.example.ui.components.ExpressSpeedPostCachet
+import com.example.ui.dialogs.AppUpdateBanner
 import com.example.util.CountryCatalog
 import com.example.util.TimeFormatter
 import com.example.util.TrackingIdValidator
@@ -115,6 +123,8 @@ fun HomeScreen(
     isRefreshing: Boolean,
     lastRefreshSummary: RefreshSummary?,
     isBangla: Boolean,
+    updateCheckResult: UpdateCheckResult = UpdateCheckResult.Idle,
+    onOpenUpdateDialog: () -> Unit = {},
     onSelectTab: (MailType) -> Unit,
     onRefresh: () -> Unit,
     onOpenAddParcel: (MailType) -> Unit,
@@ -223,6 +233,16 @@ fun HomeScreen(
                                 onRefresh = onRefresh,
                                 onOpenSettings = onOpenSettings
                             )
+                        }
+
+                        if (updateCheckResult is UpdateCheckResult.UpdateAvailable) {
+                            item(key = "in_app_update_banner") {
+                                AppUpdateBanner(
+                                    release = updateCheckResult.release,
+                                    onClick = onOpenUpdateDialog,
+                                    modifier = Modifier.padding(bottom = 2.dp)
+                                )
+                            }
                         }
 
                         item(key = "mail_type_tabs") {
@@ -677,23 +697,48 @@ private fun InternationalPostcardSummaryCard(
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text(
-                        text = friendlyTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = statusFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (subtitleLine.isNotBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = subtitleLine,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SepiaInk.copy(alpha = 0.85f),
+                            text = friendlyTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = statusFg,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (subtitleLine.isNotBlank()) {
+                            Text(
+                                text = subtitleLine,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SepiaInk.copy(alpha = 0.85f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    when {
+                        parcel.isDelivered -> {
+                            DeliveredWaxSealStamp(isBangla = isBangla, size = 38.dp, rotationDegrees = 8f)
+                        }
+                        stage == TrackingStage.AT_CUSTOMS || stage == TrackingStage.CLEARED_CUSTOMS -> {
+                            CustomsClearanceStamp(isBangla = isBangla, rotationDegrees = 3f)
+                        }
+                        stage == TrackingStage.OUT_FOR_DELIVERY -> {
+                            ExpressSpeedPostCachet(isBangla = isBangla, rotationDegrees = -4f)
+                        }
+                        hasScans -> {
+                            AirmailParAvionLabel(isBangla = isBangla, rotationDegrees = -2f)
+                        }
                     }
                 }
             }
@@ -905,7 +950,34 @@ private fun EmptyPostcardState(
                 color = FadedInk,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BangladeshCommemorativeStamp(
+                    denomination = CommemorativeStampDenomination.TEN_POISHA,
+                    width = 44.dp,
+                    height = 54.dp,
+                    rotationDegrees = -4f,
+                    showCancellation = true
+                )
+                BangladeshCommemorativeStamp(
+                    denomination = CommemorativeStampDenomination.FIFTY_POISHA,
+                    width = 44.dp,
+                    height = 54.dp,
+                    rotationDegrees = 2f,
+                    showCancellation = false
+                )
+                BangladeshCommemorativeStamp(
+                    denomination = CommemorativeStampDenomination.FIVE_TAKA,
+                    width = 44.dp,
+                    height = 54.dp,
+                    rotationDegrees = 5f,
+                    showCancellation = true
+                )
+            }
+            Spacer(modifier = Modifier.height(18.dp))
             Button(
                 onClick = onAddParcel,
                 shape = RoundedCornerShape(10.dp),

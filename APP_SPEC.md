@@ -143,8 +143,37 @@ app/src/main/java/com/example/
 
 ---
 
-## 7. Verification & Testing Standards
-- **JVM Robolectric Tests (`ExampleRobolectricTest.kt`)**:
-  - Pinned to `sdk = [35]` for full JDK 17 compatibility.
-  - Tests verify zero-leak refresh cycles, S10 validation, HTML parser de-duplication, database migration integrity, natural Bengali copy, postcard share PNG rendering, notification collapsed and expanded layouts, and largeIcon delivery.
+## 7. In-App GitHub Releases Update System
+- **Endpoint**: Directly queries GitHub Releases API: `https://api.github.com/repos/prapanbiswas/Dak-Bondhu/releases/latest`.
+- **UpdateManager & VersionComparator**:
+  - Resolves repository owner (`prapanbiswas`) and repo (`Dak-Bondhu`) via `BuildConfig`.
+  - Compares semantic versioning (`v1.2` vs `1.0.1`) and CI build suffixes (`v1.0.1-build12` vs build code).
+  - Identifies target `.apk` assets and file sizes (~2.8 MB).
+- **UI Presentation**:
+  - **HomeScreen Banner (`AppUpdateBanner`)**: Vintage postal telegram notification banner with mini 5T commemorative stamp and one-tap update trigger.
+  - **Update Dialog (`AppUpdateDialog`)**: Telegram modal with airmail chevrons, postmark seal, current vs latest version indicator, changelog, download progress bar, and "Install Now" action.
+  - **Settings Screen Edition Hub**: Live update check row with real-time status indicators (Idle, Checking, Up-to-Date, Update Available).
+- **Fast In-App Download & Package Installer**:
+  - Streams APK file to `cacheDir/apk_updates/` using OkHttp with byte-progress reporting.
+  - Fires `Intent(Intent.ACTION_VIEW)` with `FileProvider` (`application/vnd.android.package-archive` and `FLAG_GRANT_READ_URI_PERMISSION`).
+  - Seamlessly updates existing installations in place without data loss.
+
+---
+
+## 8. Philatelic Stamp Design System
+- **Bangladesh Historic Commemorative Stamps (`BangladeshCommemorativeStamp`)**:
+  - Scalloped perforated border, dual inner border with corner rosettes, Bangladesh Post title plate, Bengali denomination plate (`১০প`, `২০প`, `৫০প`, `১ট`, `৫ট`, `১০ট`), central philatelic artwork, and authentic wavy postmark cancellation lines.
+  - Displayed in the Philatelic Stamp Album in Settings, empty postcard states, and parcel detail headers.
+- **Stage-Based Transit Cachets & Wax Seals**:
+  - **Delivered**: 3D embossed Golden/Red Wax Seal stamp (`DeliveredWaxSealStamp`) featuring Dakbhai duck silhouette.
+  - **Customs Clearance**: Vintage green ink octagonal inspection rubber stamp (`CustomsClearanceStamp`).
+  - **Out for Delivery**: Scarlet EMS speed post boxed cachet (`ExpressSpeedPostCachet`).
+  - **Incoming / Transit**: Classic blue French aerogramme airmail label (`AirmailParAvionLabel`).
+
+---
+
+## 9. Verification & Testing Standards
+- **JVM Robolectric Tests (`ExampleRobolectricTest.kt` & `CrashRegressionTest.kt`)**:
+  - Pinned to `@Config(sdk = [34])` for deterministic JVM testing across both JDK 17 (CI environment) and JDK 21.
+  - Tests verify zero-leak refresh cycles, S10 validation, HTML parser de-duplication, database migration integrity, natural Bengali copy, postcard share PNG rendering, notification collapsed and expanded layouts, largeIcon delivery, `VersionComparator` semver and build checks, and `AppReleaseInfo` size formatting.
 - **Lint Standards**: Zero warnings or errors in `./gradlew lintDebug`.

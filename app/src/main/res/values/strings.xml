@@ -160,4 +160,36 @@
     <string name="dakbhai_coo_2">Keeping watch on your mail!</string>
     <string name="dakbhai_coo_3">Fly safe, little postcard!</string>
     <string name="dakbhai_coo_4">Brr! Checking post updates!</string>
+
+    <!-- In-App Updates & GitHub Releases -->
+    <string name="update_section_title">App Editions &amp; Updates</string>
+    <string name="current_version_format">Current: %1$s</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="checking_for_updates">Checking GitHub releases…</string>
+    <string name="app_is_up_to_date">Dak Bondhu is up to date</string>
+    <string name="update_available_banner">New Postal Edition Available: %1$s</string>
+    <string name="update_available_desc">Tap to view dispatch notes and update in one tap</string>
+    <string name="update_dialog_title">Special Postal Dispatch</string>
+    <string name="update_dialog_subtitle">A new edition of Dak Bondhu is ready for your phone</string>
+    <string name="update_version_change">Updating from %1$s to %2$s</string>
+    <string name="update_release_notes_label">Dispatch Notes &amp; Changelog</string>
+    <string name="download_and_install">Download &amp; Install (%1$s)</string>
+    <string name="downloading_update">Downloading update… %1$d%%</string>
+    <string name="downloading_progress_detail">%1$s / %2$s</string>
+    <string name="install_now">Install Now</string>
+    <string name="download_failed">Download failed, please retry</string>
+    <string name="update_size_instant_note">Fast lightweight download (~%1$s) • Retains all your tracking items &amp; settings</string>
+    <string name="permission_install_required">Please allow Dak Bondhu to install updates</string>
+    <string name="open_install_settings">Open Settings</string>
+
+    <!-- Stamp Album & Philatelic Marks -->
+    <string name="stamp_album_title">Philatelic Stamp Album</string>
+    <string name="stamp_album_subtitle">Explore Bangladesh Post commemorative stamps and postal markings</string>
+    <string name="stamp_1971_title">1971 Liberation War Commemorative</string>
+    <string name="stamp_1971_desc">Historic Bangladesh Post inaugural postage issue</string>
+    <string name="stamp_airmail_label">PAR AVION • BY AIR MAIL</string>
+    <string name="stamp_customs_label">PASSED CUSTOMS • DHAKA</string>
+    <string name="stamp_registered_label">REGISTERED MAIL • GPO</string>
+    <string name="stamp_express_label">EXPRESS EMS • SPEED POST</string>
+    <string name="stamp_delivered_label">OFFICIAL DELIVERY SEAL</string>
 </resources>

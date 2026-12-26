@@ -36,7 +36,7 @@ import java.util.concurrent.Executors
 import androidx.work.Configuration as WorkConfiguration
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h915dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
 class CrashRegressionTest {
 
     private val envInitRule = TestRule { base, _ ->
@@ -85,7 +85,7 @@ class CrashRegressionTest {
         // Open settings and scroll to about (raw response viewer was intentionally removed)
         composeTestRule.onNodeWithTag("open_settings_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNode(hasScrollToNodeAction())
+        composeTestRule.onNodeWithTag("settings_lazy_column")
             .performScrollToNode(hasTestTag("open_about_button"))
         composeTestRule.onNodeWithTag("open_about_button").performClick()
         composeTestRule.waitForIdle()

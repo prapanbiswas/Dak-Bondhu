@@ -627,3 +627,417 @@ fun PostcardCornerHeader(
         }
     }
 }
+
+enum class CommemorativeStampDenomination(
+    val code: String,
+    val valueBn: String,
+    val valueEn: String,
+    val color: Color,
+    val titleBn: String,
+    val titleEn: String
+) {
+    TEN_POISHA("10p", "১০প", "10p", Color(0xFF1B6B48), "স্বাধীনতা স্মারক", "Liberation Issue"),
+    TWENTY_POISHA("20p", "২০প", "20p", Color(0xFF8B1E1E), "ডাক হরকরা", "Postal Runner"),
+    FIFTY_POISHA("50p", "৫০প", "50p", Color(0xFF1D3B6F), "মুজিবনগর ডাক", "Mujibnagar Issue"),
+    ONE_TAKA("1t", "১ট", "1 Tk", Color(0xFFA6501A), "ঢাকা জিপিও", "Dhaka GPO"),
+    FIVE_TAKA("5t", "৫ট", "5 Tk", Color(0xFF5D2469), "ডাকবন্ধু মাসকট", "Dakbhai Mascot"),
+    TEN_TAKA("10t", "১০ট", "10 Tk", Color(0xFF8F6815), "স্বর্ণালী বিজয়", "Golden Jubilee")
+}
+
+/**
+ * Authentic Bangladesh Post historic commemorative postage stamp drawn with scalloped
+ * perforations, inner engraving frame, denomination plate, and postmark cancellation lines.
+ */
+@Composable
+fun BangladeshCommemorativeStamp(
+    denomination: CommemorativeStampDenomination,
+    modifier: Modifier = Modifier,
+    width: Dp = 68.dp,
+    height: Dp = 82.dp,
+    rotationDegrees: Float = 0f,
+    showCancellation: Boolean = true,
+    isBangla: Boolean = true
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .rotate(rotationDegrees)
+            .size(width = width, height = height)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val notchR = 2.4.dp.toPx()
+            val stampColor = denomination.color
+
+            // Drop shadow
+            drawRect(
+                color = Color(0x282D241C),
+                topLeft = Offset(2.dp.toPx(), 2.5.dp.toPx()),
+                size = Size(w - 2.dp.toPx(), h - 2.dp.toPx())
+            )
+
+            // Ivory stamp base paper
+            drawRect(
+                color = Color(0xFFFFFDF8),
+                topLeft = Offset.Zero,
+                size = Size(w, h)
+            )
+
+            // Engraved colored border frame
+            val outerPad = 4.5.dp.toPx()
+            drawRect(
+                color = stampColor.copy(alpha = 0.16f),
+                topLeft = Offset(outerPad, outerPad),
+                size = Size(w - outerPad * 2f, h - outerPad * 2f)
+            )
+            drawRect(
+                color = stampColor,
+                topLeft = Offset(outerPad, outerPad),
+                size = Size(w - outerPad * 2f, h - outerPad * 2f),
+                style = Stroke(width = 1.2.dp.toPx())
+            )
+
+            // Inner fine guilloche ruling
+            val innerPad = 7.dp.toPx()
+            drawRect(
+                color = stampColor.copy(alpha = 0.5f),
+                topLeft = Offset(innerPad, innerPad),
+                size = Size(w - innerPad * 2f, h - innerPad * 2f),
+                style = Stroke(width = 0.6.dp.toPx())
+            )
+
+            // Corner ornamental squares
+            val cornerSize = 3.5.dp.toPx()
+            drawRect(color = stampColor, topLeft = Offset(outerPad, outerPad), size = Size(cornerSize, cornerSize))
+            drawRect(color = stampColor, topLeft = Offset(w - outerPad - cornerSize, outerPad), size = Size(cornerSize, cornerSize))
+            drawRect(color = stampColor, topLeft = Offset(outerPad, h - outerPad - cornerSize), size = Size(cornerSize, cornerSize))
+            drawRect(color = stampColor, topLeft = Offset(w - outerPad - cornerSize, h - outerPad - cornerSize), size = Size(cornerSize, cornerSize))
+
+            // Perforated edge notches (top & bottom)
+            val stepX = (w / 7f)
+            var x = stepX * 0.5f
+            while (x < w) {
+                drawCircle(color = PostcardPaper, radius = notchR, center = Offset(x, 0f))
+                drawCircle(color = PostcardPaper, radius = notchR, center = Offset(x, h))
+                x += stepX
+            }
+            // Perforated edge notches (left & right)
+            val stepY = (h / 9f)
+            var y = stepY * 0.5f
+            while (y < h) {
+                drawCircle(color = PostcardPaper, radius = notchR, center = Offset(0f, y))
+                drawCircle(color = PostcardPaper, radius = notchR, center = Offset(w, y))
+                y += stepY
+            }
+
+            // Authentic wavy postmark cancellation lines across top-right corner
+            if (showCancellation) {
+                val wavePath = Path()
+                val inkColor = AirmailIndigo.copy(alpha = 0.45f)
+                val startX = w * 0.35f
+                for (row in 0..2) {
+                    val y0 = h * 0.18f + row * 4.5.dp.toPx()
+                    wavePath.reset()
+                    wavePath.moveTo(startX, y0)
+                    wavePath.quadraticTo(startX + 12.dp.toPx(), y0 - 3.dp.toPx(), startX + 24.dp.toPx(), y0)
+                    wavePath.quadraticTo(startX + 36.dp.toPx(), y0 + 3.dp.toPx(), w, y0)
+                    drawPath(wavePath, color = inkColor, style = Stroke(width = 0.9.dp.toPx(), cap = StrokeCap.Round))
+                }
+            }
+        }
+
+        // Inner typography and vignette details
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 7.dp, vertical = 7.5.dp)
+        ) {
+            // Header: BANGLADESH POSTAGE / বাংলাদেশ ডাক
+            Text(
+                text = if (isBangla) "বাংলাদেশ ডাক" else "BANGLADESH",
+                fontFamily = NotoSerifBengaliFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 7.5.sp,
+                lineHeight = 9.sp,
+                color = denomination.color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // Center vignette emblem
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(denomination.color.copy(alpha = 0.12f))
+                    .border(0.8.dp, denomination.color.copy(alpha = 0.6f), CircleShape)
+            ) {
+                Text(
+                    text = when (denomination) {
+                        CommemorativeStampDenomination.TEN_POISHA -> "🌾"
+                        CommemorativeStampDenomination.TWENTY_POISHA -> "🏃"
+                        CommemorativeStampDenomination.FIFTY_POISHA -> "🇧🇩"
+                        CommemorativeStampDenomination.ONE_TAKA -> "🏛️"
+                        CommemorativeStampDenomination.FIVE_TAKA -> "🦆"
+                        CommemorativeStampDenomination.TEN_TAKA -> "⭐"
+                    },
+                    fontSize = 14.sp,
+                    lineHeight = 16.sp
+                )
+            }
+
+            // Bottom value denomination plate
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = if (isBangla) denomination.titleBn else denomination.titleEn,
+                    fontFamily = NotoSerifBengaliFontFamily,
+                    fontSize = 6.5.sp,
+                    lineHeight = 8.sp,
+                    color = SepiaInk.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(2.dp),
+                    color = denomination.color,
+                    modifier = Modifier.padding(start = 2.dp)
+                ) {
+                    Text(
+                        text = if (isBangla) denomination.valueBn else denomination.valueEn,
+                        fontFamily = CourierPrimeFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 7.5.sp,
+                        lineHeight = 9.sp,
+                        color = CrispIvory,
+                        modifier = Modifier.padding(horizontal = 3.dp, vertical = 0.5.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Classic blue "PAR AVION / BY AIR MAIL / ডাক আকাশ পথে" postal aerogramme label.
+ */
+@Composable
+fun AirmailParAvionLabel(
+    modifier: Modifier = Modifier,
+    isBangla: Boolean = true,
+    rotationDegrees: Float = -2f
+) {
+    Surface(
+        shape = RoundedCornerShape(3.dp),
+        color = Color(0xFF1B498A),
+        border = BorderStroke(1.2.dp, CrispIvory),
+        shadowElevation = 1.dp,
+        modifier = modifier
+            .rotate(rotationDegrees)
+            .padding(2.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+        ) {
+            Text(
+                text = "✈️",
+                fontSize = 10.sp,
+                lineHeight = 12.sp
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Column {
+                Text(
+                    text = "PAR AVION",
+                    fontFamily = CourierPrimeFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 8.sp,
+                    lineHeight = 9.sp,
+                    letterSpacing = 0.8.sp,
+                    color = CrispIvory
+                )
+                Text(
+                    text = if (isBangla) "ডাক আকাশ পথে" else "BY AIR MAIL",
+                    fontFamily = NotoSerifBengaliFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 6.5.sp,
+                    lineHeight = 8.sp,
+                    color = Color(0xFFD4E3FC)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Official octagonal / oval green ink rubber stamp for Customs clearance.
+ */
+@Composable
+fun CustomsClearanceStamp(
+    modifier: Modifier = Modifier,
+    isBangla: Boolean = true,
+    rotationDegrees: Float = 7f
+) {
+    val inkColor = Color(0xFF166846)
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = inkColor.copy(alpha = 0.08f),
+        border = BorderStroke(1.2.dp, inkColor.copy(alpha = 0.75f)),
+        modifier = modifier
+            .rotate(rotationDegrees)
+            .padding(2.dp)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Text(
+                text = if (isBangla) "কাস্টমস ছাড়পত্র" else "PASSED CUSTOMS",
+                fontFamily = NotoSerifBengaliFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 7.5.sp,
+                lineHeight = 9.sp,
+                color = inkColor
+            )
+            Text(
+                text = "★ DHAKA AIRPORT ★",
+                fontFamily = CourierPrimeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 6.5.sp,
+                lineHeight = 8.sp,
+                color = inkColor.copy(alpha = 0.8f)
+            )
+        }
+    }
+}
+
+/**
+ * Angled scarlet boxed postal cachet for Express / EMS items.
+ */
+@Composable
+fun ExpressSpeedPostCachet(
+    modifier: Modifier = Modifier,
+    isBangla: Boolean = true,
+    rotationDegrees: Float = -5f
+) {
+    val inkColor = PostalCrimson
+    Surface(
+        shape = RoundedCornerShape(3.dp),
+        color = inkColor.copy(alpha = 0.09f),
+        border = BorderStroke(1.2.dp, inkColor.copy(alpha = 0.8f)),
+        modifier = modifier
+            .rotate(rotationDegrees)
+            .padding(2.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.5.dp)
+        ) {
+            Text(
+                text = "⚡",
+                fontSize = 9.sp,
+                lineHeight = 11.sp
+            )
+            Spacer(modifier = Modifier.width(3.dp))
+            Text(
+                text = if (isBangla) "জরুরি ডাক • EMS" else "EXPRESS MAIL • EMS",
+                fontFamily = CourierPrimeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 7.5.sp,
+                lineHeight = 9.sp,
+                letterSpacing = 0.4.sp,
+                color = inkColor
+            )
+        }
+    }
+}
+
+/**
+ * Embossed 3D golden-red wax seal stamped with Dakbhai mascot bird silhouette.
+ */
+@Composable
+fun DeliveredWaxSealStamp(
+    modifier: Modifier = Modifier,
+    isBangla: Boolean = true,
+    size: Dp = 46.dp,
+    rotationDegrees: Float = 12f
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .rotate(rotationDegrees)
+            .size(size)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = this.size.width / 2f
+            val c = Offset(r, r)
+
+            // Scalloped wax edge
+            val scallops = 14
+            val waxPath = Path()
+            for (i in 0 until scallops) {
+                val angle = (i * 2 * Math.PI / scallops).toFloat()
+                val nextAngle = ((i + 1) * 2 * Math.PI / scallops).toFloat()
+                val midAngle = (angle + nextAngle) / 2f
+                val outerR = r * 0.98f
+                val innerR = r * 0.88f
+                val x1 = c.x + (outerR * Math.cos(angle.toDouble())).toFloat()
+                val y1 = c.y + (outerR * Math.sin(angle.toDouble())).toFloat()
+                val xm = c.x + (innerR * Math.cos(midAngle.toDouble())).toFloat()
+                val ym = c.y + (innerR * Math.sin(midAngle.toDouble())).toFloat()
+                val x2 = c.x + (outerR * Math.cos(nextAngle.toDouble())).toFloat()
+                val y2 = c.y + (outerR * Math.sin(nextAngle.toDouble())).toFloat()
+                if (i == 0) waxPath.moveTo(x1, y1)
+                waxPath.quadraticTo(xm, ym, x2, y2)
+            }
+            waxPath.close()
+
+            // Rich warm sealing wax gradient
+            drawPath(
+                path = waxPath,
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFE54D38), Color(0xFFA62817), Color(0xFF6B1206)),
+                    center = Offset(r * 0.45f, r * 0.45f),
+                    radius = r
+                )
+            )
+
+            // Inner embossed ring
+            drawCircle(
+                color = Color(0xFFFFD54F).copy(alpha = 0.55f),
+                radius = r * 0.72f,
+                center = c,
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "🦆",
+                fontSize = (size.value * 0.32f).sp,
+                lineHeight = (size.value * 0.35f).sp
+            )
+            Text(
+                text = if (isBangla) "বিতরিত" else "DELIVERED",
+                fontFamily = NotoSerifBengaliFontFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = (size.value * 0.14f).sp,
+                lineHeight = (size.value * 0.16f).sp,
+                color = Color(0xFFFFF7DF)
+            )
+        }
+    }
+}
+

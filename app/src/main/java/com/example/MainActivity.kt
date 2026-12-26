@@ -72,6 +72,8 @@ import com.example.ui.mascot.DakbhaiMascot
 import com.example.ui.mascot.DakbhaiMood
 import com.example.ui.mascot.DakbhaiPostalScene
 import com.example.ui.mascot.DakbhaiSceneType
+import com.example.data.update.UpdateCheckResult
+import com.example.ui.dialogs.AppUpdateDialog
 import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.AddParcelBottomSheet
 import com.example.ui.screens.DomesticParcelDetailScreen
@@ -127,7 +129,8 @@ class MainActivity : ComponentActivity() {
         val app = application as DakBondhuApp
         val factory = MainViewModel.Factory(
             repository = app.container.repository,
-            settingsDataStore = app.container.settingsDataStore
+            settingsDataStore = app.container.settingsDataStore,
+            updateManager = app.container.updateManager
         )
         val isBangla = when (appliedLanguage) {
             "bn" -> true
@@ -182,6 +185,9 @@ private fun DakBondhuRoot(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val lastRefreshSummary by viewModel.lastRefreshSummary.collectAsStateWithLifecycle()
+    val updateCheckResult by viewModel.updateCheckResult.collectAsStateWithLifecycle()
+    val downloadStatus by viewModel.downloadStatus.collectAsStateWithLifecycle()
+    val showUpdateDialog by viewModel.showUpdateDialog.collectAsStateWithLifecycle()
 
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var addSheetInitialType by rememberSaveable { mutableStateOf(MailType.INTERNATIONAL.name) }
@@ -291,6 +297,8 @@ private fun DakBondhuRoot(
                         isRefreshing = isRefreshing,
                         lastRefreshSummary = lastRefreshSummary,
                         isBangla = isBangla,
+                        updateCheckResult = updateCheckResult,
+                        onOpenUpdateDialog = { viewModel.openUpdateDialog() },
                         onSelectTab = { viewModel.setActiveMailTab(it) },
                         onRefresh = { viewModel.pullToRefresh() },
                         onOpenAddParcel = { type ->
@@ -354,7 +362,10 @@ private fun DakBondhuRoot(
                         onSetNotificationsEnabled = { viewModel.setNotificationsEnabled(it) },
                         onSetAppLanguage = onLanguageSelected,
                         onClearHistory = { viewModel.clearAllHistory() },
-                        onOpenAbout = { navController.navigate(Routes.ABOUT) }
+                        onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                        updateCheckResult = updateCheckResult,
+                        onCheckForUpdates = { viewModel.checkForUpdates(isUserInitiated = true) },
+                        onOpenUpdateDialog = { viewModel.openUpdateDialog() }
                     )
                 }
 
@@ -433,6 +444,19 @@ private fun DakBondhuRoot(
                         Text(stringResource(R.string.maybe_later))
                     }
                 }
+            )
+        }
+
+        if (showUpdateDialog && updateCheckResult is UpdateCheckResult.UpdateAvailable) {
+            val available = updateCheckResult as UpdateCheckResult.UpdateAvailable
+            AppUpdateDialog(
+                release = available.release,
+                currentVersion = available.currentVersion,
+                downloadStatus = downloadStatus,
+                isBangla = isBangla,
+                onDownloadAndInstall = { viewModel.downloadAndInstallUpdate(available.release) },
+                onInstallDownloaded = { file -> viewModel.installDownloadedApk(file) },
+                onDismiss = { viewModel.dismissUpdateDialog() }
             )
         }
 

@@ -160,4 +160,36 @@
     <string name="dakbhai_coo_2">আপনার ডাকের খোঁজ রাখছি!</string>
     <string name="dakbhai_coo_3">নিরাপদে পৌঁছে যেও ছোট্ট পোস্টকার্ড!</string>
     <string name="dakbhai_coo_4">ডাকঘরের নতুন খবর দেখে নিচ্ছি!</string>
+
+    <!-- ইন-অ্যাপ আপডেট ও গিটহাব রিলিজ -->
+    <string name="update_section_title">অ্যাপ সংস্করণ ও আপডেট</string>
+    <string name="current_version_format">বর্তমান সংস্করণ: %1$s</string>
+    <string name="check_for_updates">নতুন সংস্করণ খুঁজুন</string>
+    <string name="checking_for_updates">নতুন সংস্করণ দেখা হচ্ছে…</string>
+    <string name="app_is_up_to_date">ডাক বন্ধু সম্পূর্ণ হালনাগাদ আছে</string>
+    <string name="update_available_banner">নতুন ডাক সংস্করণ উপলব্ধ: %1$s</string>
+    <string name="update_available_desc">ট্যাপ করে নতুন ফিচার দেখুন ও এক ট্যাপে ইনস্টল করুন</string>
+    <string name="update_dialog_title">জরুরি ডাক বার্তা</string>
+    <string name="update_dialog_subtitle">ডাক বন্ধুর একটি নতুন সংস্করণ আপনার ফোনের জন্য প্রস্তুত</string>
+    <string name="update_version_change">%1$s থেকে %2$s-এ আপডেট হচ্ছে</string>
+    <string name="update_release_notes_label">নতুন সংস্করণের বিবরণ</string>
+    <string name="download_and_install">ডাউনলোড ও ইনস্টল (%1$s)</string>
+    <string name="downloading_update">আপডেট ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="downloading_progress_detail">%1$s / %2$s</string>
+    <string name="install_now">এখনই ইনস্টল করুন</string>
+    <string name="download_failed">ডাউনলোড সম্পন্ন হয়নি, আবার চেষ্টা করুন</string>
+    <string name="update_size_instant_note">দ্রুত ও হালকা ডাউনলোড (~%1$s) • আপনার কোনো ডাক বা তথ্য মুছবে না</string>
+    <string name="permission_install_required">আপডেট ইনস্টল করার অনুমতি দিন</string>
+    <string name="open_install_settings">সেটিংস খুলুন</string>
+
+    <!-- ডাকটিকিট সংকলন -->
+    <string name="stamp_album_title">ঐতিহাসিক ডাকটিকিট সংকলন</string>
+    <string name="stamp_album_subtitle">বাংলাদেশ ডাকের ঐতিহাসিক স্মারক ডাকটিকিট ও সিলমোহর</string>
+    <string name="stamp_1971_title">১৯৭১ মুক্তিযুদ্ধ স্মারক ডাকটিকিট</string>
+    <string name="stamp_1971_desc">বাংলাদেশ ডাক বিভাগের ঐতিহাসিক প্রথম স্মারক ডাকটিকিট</string>
+    <string name="stamp_airmail_label">ডাক আকাশ পথে • PAR AVION</string>
+    <string name="stamp_customs_label">কাস্টমস ছাড়পত্র • ঢাকা</string>
+    <string name="stamp_registered_label">রেজিস্টার্ড ডাক • জিপিও</string>
+    <string name="stamp_express_label">জরুরি ডাক • স্পিড পোস্ট</string>
+    <string name="stamp_delivered_label">সরকারি বিতরণ মোহর</string>
 </resources>

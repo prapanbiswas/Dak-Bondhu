@@ -16,8 +16,13 @@ android {
     applicationId = "com.aistudio.dakbondhu.bdpost"
     minSdk = 26
     targetSdk = 35
-    versionCode = System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 } ?: 1
-    versionName = "1.0"
+    val vCode = System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 } ?: 1
+    val vName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.1"
+    versionCode = vCode
+    versionName = vName
+
+    buildConfigField("String", "GITHUB_REPO_OWNER", "\"prapanbiswas\"")
+    buildConfigField("String", "GITHUB_REPO_NAME", "\"Dak-Bondhu\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -25,12 +30,21 @@ android {
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
   signingConfigs {
+    val releaseKeyPath = System.getenv("KEYSTORE_FILE") ?: System.getenv("KEYSTORE_PATH")
+    val hasValidReleaseKey = !releaseKeyPath.isNullOrBlank() && file(releaseKeyPath).exists()
+
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      if (hasValidReleaseKey) {
+        storeFile = file(releaseKeyPath!!)
+        storePassword = System.getenv("KEYSTORE_PASSWORD") ?: System.getenv("STORE_PASSWORD")
+        keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
+        keyPassword = System.getenv("KEY_PASSWORD") ?: System.getenv("STORE_PASSWORD")
+      } else {
+        storeFile = file("${rootDir}/debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

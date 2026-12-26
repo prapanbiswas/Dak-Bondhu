@@ -77,6 +77,12 @@ import com.example.ui.components.PostcardShareDialog
 import com.example.ui.components.PostmarkCancellationSeal
 import com.example.ui.components.RouteCard
 import com.example.ui.components.TimelineNodeIcon
+import com.example.ui.components.AirmailParAvionLabel
+import com.example.ui.components.BangladeshCommemorativeStamp
+import com.example.ui.components.CommemorativeStampDenomination
+import com.example.ui.components.CustomsClearanceStamp
+import com.example.ui.components.DeliveredWaxSealStamp
+import com.example.ui.components.ExpressSpeedPostCachet
 import com.example.ui.components.TrackingProgressStepper
 import com.example.ui.components.VintagePostcardSurface
 import com.example.ui.mascot.DakbhaiMood
@@ -288,6 +294,55 @@ fun ParcelDetailScreen(
                                     isProblem = hasScans && activeStage.isProblem,
                                     compact = false
                                 )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        BangladeshCommemorativeStamp(
+                                            denomination = when (activeStage) {
+                                                TrackingStage.DELIVERED -> CommemorativeStampDenomination.TEN_TAKA
+                                                TrackingStage.OUT_FOR_DELIVERY -> CommemorativeStampDenomination.FIVE_TAKA
+                                                TrackingStage.AT_CUSTOMS, TrackingStage.CLEARED_CUSTOMS -> CommemorativeStampDenomination.ONE_TAKA
+                                                TrackingStage.INCOMING -> CommemorativeStampDenomination.FIFTY_POISHA
+                                                else -> CommemorativeStampDenomination.TEN_POISHA
+                                            },
+                                            width = 46.dp,
+                                            height = 56.dp,
+                                            rotationDegrees = -2f,
+                                            isBangla = isBangla
+                                        )
+                                        when {
+                                            parcel.isDelivered -> {
+                                                DeliveredWaxSealStamp(isBangla = isBangla, size = 42.dp, rotationDegrees = 8f)
+                                            }
+                                            activeStage == TrackingStage.AT_CUSTOMS || activeStage == TrackingStage.CLEARED_CUSTOMS -> {
+                                                CustomsClearanceStamp(isBangla = isBangla, rotationDegrees = 4f)
+                                            }
+                                            activeStage == TrackingStage.OUT_FOR_DELIVERY -> {
+                                                ExpressSpeedPostCachet(isBangla = isBangla, rotationDegrees = -3f)
+                                            }
+                                            else -> {
+                                                AirmailParAvionLabel(isBangla = isBangla, rotationDegrees = 2f)
+                                            }
+                                        }
+                                    }
+
+                                    PostmarkCancellationSeal(
+                                        topText = stringResource(R.string.postmark_dhaka_top),
+                                        centerText = if (parcel.isDelivered) "DELIV" else "TRANSIT",
+                                        bottomText = "BD",
+                                        inkColor = AirmailIndigo.copy(alpha = 0.7f),
+                                        size = 52.dp,
+                                        rotationDegrees = -8f,
+                                        showWaveBars = true
+                                    )
+                                }
 
                                 Box(modifier = Modifier.fillMaxWidth()) {
                                     Surface(

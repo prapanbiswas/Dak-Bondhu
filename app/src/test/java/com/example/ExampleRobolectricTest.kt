@@ -22,6 +22,8 @@ import com.example.data.parser.BdPostHtmlParser
 import com.example.data.parser.TrackingStage
 import com.example.data.prefs.SettingsDataStore
 import com.example.data.repository.TrackingRepository
+import com.example.data.update.AppReleaseInfo
+import com.example.data.update.VersionComparator
 import com.example.notifications.ParcelNotificationHelper
 import com.example.service.WatcherCoordinator
 import com.example.util.TrackingStageLabels
@@ -49,7 +51,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import androidx.work.Configuration as WorkConfiguration
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [34])
 class ExampleRobolectricTest {
 
     private val sample1Json =
@@ -515,5 +517,46 @@ class ExampleRobolectricTest {
         val store = SettingsDataStore(context)
         val snapshot = store.getSnapshot()
         assertEquals("bn", snapshot.appLanguage)
+    }
+
+    @Test
+    fun `version comparator detects newer semver versions correctly`() {
+        assertTrue(VersionComparator.isNewer("v1.2", "1.0.1", 1))
+        assertTrue(VersionComparator.isNewer("v2.0.0", "1.0.1", 1))
+        assertTrue(VersionComparator.isNewer("1.0.2", "1.0.1", 1))
+        assertTrue(VersionComparator.isNewer("v1.1.0", "1.0.1", 1))
+
+        assertFalse(VersionComparator.isNewer("v1.0.1", "1.0.1", 1))
+        assertFalse(VersionComparator.isNewer("1.0.1", "1.0.1", 1))
+        assertFalse(VersionComparator.isNewer("v1.0.0", "1.0.1", 1))
+        assertFalse(VersionComparator.isNewer("v0.9.9", "1.0.1", 1))
+    }
+
+    @Test
+    fun `version comparator detects newer build numbers for same base version`() {
+        assertTrue(VersionComparator.isNewer("v1.0.1-build5", "1.0.1", 2))
+        assertFalse(VersionComparator.isNewer("v1.0.1-build2", "1.0.1", 2))
+        assertFalse(VersionComparator.isNewer("v1.0.1-build1", "1.0.1", 2))
+    }
+
+    @Test
+    fun `app release info formats size in MB and KB`() {
+        val releaseMb = AppReleaseInfo(
+            tagName = "v1.2",
+            releaseTitle = "DakBondhu v1.2",
+            releaseNotes = "New features",
+            publishedAt = "2026-12-26",
+            apkDownloadUrl = "https://github.com/prapanbiswas/Dak-Bondhu/releases/download/v1.2/app.apk",
+            apkFileName = "app.apk",
+            apkSizeBytes = 3_145_728L
+        )
+        assertEquals("3.0 MB", releaseMb.formattedSize)
+        assertEquals("1.2", releaseMb.displayVersion)
+
+        val releaseKb = releaseMb.copy(apkSizeBytes = 512 * 1024L)
+        assertEquals("512.0 KB", releaseKb.formattedSize)
+
+        val releaseZero = releaseMb.copy(apkSizeBytes = 0L)
+        assertEquals("3.2 MB", releaseZero.formattedSize)
     }
 }

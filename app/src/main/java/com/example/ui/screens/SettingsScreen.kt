@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.prefs.AppSettings
 import com.example.ui.components.AirmailChevronBorder
@@ -77,6 +79,18 @@ import com.example.ui.theme.PostcardPaper
 import com.example.ui.theme.SepiaInk
 import com.example.ui.theme.VintageBorder
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.CircularProgressIndicator
+import com.example.BuildConfig
+import com.example.data.update.UpdateCheckResult
+import com.example.ui.components.BangladeshCommemorativeStamp
+import com.example.ui.components.CommemorativeStampDenomination
+import com.example.ui.theme.CourierPrimeFontFamily
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -86,7 +100,10 @@ fun SettingsScreen(
     onSetNotificationsEnabled: (Boolean) -> Unit,
     onSetAppLanguage: (String) -> Unit,
     onClearHistory: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    updateCheckResult: UpdateCheckResult = UpdateCheckResult.Idle,
+    onCheckForUpdates: () -> Unit = {},
+    onOpenUpdateDialog: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
@@ -128,7 +145,8 @@ fun SettingsScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .widthIn(max = 640.dp),
+                        .widthIn(max = 640.dp)
+                        .testTag("settings_lazy_column"),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -352,6 +370,210 @@ fun SettingsScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = FadedInk
                                     )
+                                }
+                            }
+                        }
+                    }
+
+                    // App Editions & Updates Section
+                    item {
+                        SettingsSectionHeader(stringResource(R.string.update_section_title))
+                    }
+
+                    item {
+                        SettingsCard {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SepiaInk
+                                        )
+                                        Text(
+                                            text = "Build code ${BuildConfig.VERSION_CODE} • GitHub Release channel",
+                                            fontFamily = CourierPrimeFontFamily,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = FadedInk
+                                        )
+                                    }
+
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = AirmailIndigo.copy(alpha = 0.12f),
+                                        border = BorderStroke(1.dp, AirmailIndigo.copy(alpha = 0.4f))
+                                    ) {
+                                        Text(
+                                            text = "v${BuildConfig.VERSION_NAME}",
+                                            fontFamily = CourierPrimeFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = AirmailIndigo,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(10.dp))
+                                PostcardRuledDivider(dashed = true)
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("check_for_updates_button")
+                                        .clickable {
+                                            if (updateCheckResult is UpdateCheckResult.UpdateAvailable) {
+                                                onOpenUpdateDialog()
+                                            } else {
+                                                onCheckForUpdates()
+                                            }
+                                        }
+                                        .padding(vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SystemUpdate,
+                                            contentDescription = null,
+                                            tint = AirmailIndigo,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column {
+                                            Text(
+                                                text = stringResource(R.string.check_for_updates),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = SepiaInk
+                                            )
+                                            when (updateCheckResult) {
+                                                is UpdateCheckResult.Idle -> {
+                                                    Text(
+                                                        text = "github.com/${BuildConfig.GITHUB_REPO_OWNER}/${BuildConfig.GITHUB_REPO_NAME}",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = FadedInk
+                                                    )
+                                                }
+                                                is UpdateCheckResult.Checking -> {
+                                                    Text(
+                                                        text = stringResource(R.string.checking_for_updates),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = AirmailIndigo
+                                                    )
+                                                }
+                                                is UpdateCheckResult.UpToDate -> {
+                                                    Text(
+                                                        text = stringResource(R.string.app_is_up_to_date),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = HeritagePostGreen
+                                                    )
+                                                }
+                                                is UpdateCheckResult.UpdateAvailable -> {
+                                                    Text(
+                                                        text = "v${updateCheckResult.release.displayVersion} (${updateCheckResult.release.formattedSize}) ready • Tap to install",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = PostalCrimson
+                                                    )
+                                                }
+                                                is UpdateCheckResult.Error -> {
+                                                    Text(
+                                                        text = updateCheckResult.message,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = PostalCrimson
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    when (updateCheckResult) {
+                                        is UpdateCheckResult.Checking -> {
+                                            CircularProgressIndicator(
+                                                strokeWidth = 2.dp,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        is UpdateCheckResult.UpdateAvailable -> {
+                                            Surface(
+                                                shape = RoundedCornerShape(999.dp),
+                                                color = PostalCrimson
+                                            ) {
+                                                Text(
+                                                    text = "UPDATE",
+                                                    fontFamily = CourierPrimeFontFamily,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 9.sp,
+                                                    color = CrispIvory,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                        is UpdateCheckResult.UpToDate -> {
+                                            Icon(
+                                                imageVector = Icons.Rounded.CheckCircle,
+                                                contentDescription = null,
+                                                tint = HeritagePostGreen,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                        is UpdateCheckResult.Error -> {
+                                            Icon(
+                                                imageVector = Icons.Rounded.WarningAmber,
+                                                contentDescription = null,
+                                                tint = PostalCrimson,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                        else -> {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                                contentDescription = null,
+                                                tint = FadedInk
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Philatelic Stamp Album Section
+                    item {
+                        SettingsSectionHeader(stringResource(R.string.stamp_album_title))
+                    }
+
+                    item {
+                        SettingsCard {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Text(
+                                    text = stringResource(R.string.stamp_album_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = FadedInk
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    items(CommemorativeStampDenomination.entries) { denom ->
+                                        BangladeshCommemorativeStamp(
+                                            denomination = denom,
+                                            width = 62.dp,
+                                            height = 76.dp,
+                                            showCancellation = true,
+                                            isBangla = settings.appLanguage == "bn" || (settings.appLanguage == "system" && java.util.Locale.getDefault().language == "bn")
+                                        )
+                                    }
                                 }
                             }
                         }
